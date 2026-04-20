@@ -1,0 +1,72 @@
+<div class="w-full" style="background:#fafaf8; border-bottom:1px solid rgba(0,0,0,0.06);">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+    <form [formGroup]="formFiltros" class="flex items-end justify-center gap-4 flex-wrap">
+
+      <div class="flex flex-col gap-1">
+        <label style="font-size:10px; font-weight:700; letter-spacing:0.2em; text-transform:uppercase; color:#9ca3af;">Edad</label>
+        <select formControlName="edad"
+          class="px-4 py-2.5 rounded-lg text-sm font-medium focus:outline-none transition-all w-[160px]"
+          style="background:white; border:1.5px solid #e5e7eb; color:#111827;"
+          onfocus="this.style.borderColor='#c4f135'; this.style.boxShadow='0 0 0 3px rgba(196,241,53,0.15)'"
+          onblur="this.style.borderColor='#e5e7eb'; this.style.boxShadow='none'">
+          <option value="Todas">Todas</option>
+          @for (e of edades; track e.id) {
+            <option [value]="e.label">{{ e.label }}{{ e.code !== '18_plus' ? ' años' : '' }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <label style="font-size:10px; font-weight:700; letter-spacing:0.2em; text-transform:uppercase; color:#9ca3af;">Región</label>
+        <select formControlName="region"
+          class="px-4 py-2.5 rounded-lg text-sm font-medium focus:outline-none transition-all w-[220px]"
+          style="background:white; border:1.5px solid #e5e7eb; color:#111827;"
+          onfocus="this.style.borderColor='#c4f135'; this.style.boxShadow='0 0 0 3px rgba(196,241,53,0.15)'"
+          onblur="this.style.borderColor='#e5e7eb'; this.style.boxShadow='none'">
+          <option value="Todas">Todas</option>
+          @for (r of regiones; track r.id) {
+            <option [value]="r.name">{{ r.name }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <label style="font-size:10px; font-weight:700; letter-spacing:0.2em; text-transform:uppercase; color:#9ca3af;">Comuna</label>
+        <select formControlName="comuna"
+          class="px-4 py-2.5 rounded-lg text-sm font-medium focus:outline-none transition-all w-[220px]"
+          style="background:white; border:1.5px solid #e5e7eb; color:#111827;"
+          [style.opacity]="comunas.length === 0 ? '0.5' : '1'"
+          onfocus="this.style.borderColor='#c4f135'; this.style.boxShadow='0 0 0 3px rgba(196,241,53,0.15)'"
+          onblur="this.style.borderColor='#e5e7eb'; this.style.boxShadow='none'">
+          <option value="Todas">{{ comunas.length === 0 ? 'Selecciona región' : 'Todas' }}</option>
+          @for (c of comunas; track c.id) {
+            <option [value]="c.name">{{ c.name }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <label style="font-size:10px; font-weight:700; letter-spacing:0.2em; text-transform:uppercase; color:#9ca3af;">Género</label>
+        <select formControlName="gender_target"
+          class="px-4 py-2.5 rounded-lg text-sm font-medium focus:outline-none transition-all w-[160px]"
+          style="background:white; border:1.5px solid #e5e7eb; color:#111827;"
+          onfocus="this.style.borderColor='#c4f135'; this.style.boxShadow='0 0 0 3px rgba(196,241,53,0.15)'"
+          onblur="this.style.borderColor='#e5e7eb'; this.style.boxShadow='none'">
+          <option value="Todos">Todos</option>
+          <option value="masculino">Masculino</option>
+          <option value="femenino">Femenino</option>
+          <option value="mixto">Mixto</option>
+        </select>
+      </div>
+
+      <button type="button" (click)="resetFiltros()"
+        class="px-5 py-2.5 rounded-lg text-sm font-semibold transition-all"
+        style="background:#081f11; color:rgba(255,255,255,0.7);"
+        onmouseover="this.style.color='#c4f135'"
+        onmouseout="this.style.color='rgba(255,255,255,0.7)'">
+        Limpiar
+      </button>
+
+    </form>
+  </div>
+</div>

@@ -1,0 +1,525 @@
+<div style="min-height:100vh; background:#fafaf8;">
+
+  <!-- Header -->
+  <header style="background:#081f11; border-bottom:2px solid #c4f135;">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div style="width:36px; height:36px; background:#c4f135; border-radius:8px; display:flex; align-items:center; justify-content:center;">
+          <span style="font-size:18px;">⚽</span>
+        </div>
+        <div>
+          <div style="font-family:'Bebas Neue',sans-serif; font-size:18px; color:white; letter-spacing:0.05em;">Portal Fútbol Formativo</div>
+          <div style="font-size:11px; color:rgba(255,255,255,0.45); letter-spacing:0.12em; text-transform:uppercase;">Panel de Moderación</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        @if (adminUser) {
+          <div class="flex items-center gap-2">
+            @if (adminUser.profile_image_url) {
+              <img [src]="adminUser.profile_image_url" style="width:30px; height:30px; border-radius:50%; border:1.5px solid #c4f135; object-fit:cover;" alt="">
+            }
+            <div style="display:flex; flex-direction:column; line-height:1.1;">
+              <span style="font-size:13px; color:rgba(255,255,255,0.85);">{{ adminUser.display_name }}</span>
+              <span style="font-size:9px; color:#c4f135; letter-spacing:0.24em; text-transform:uppercase; font-weight:700;">Admin</span>
+            </div>
+          </div>
+        }
+        <button (click)="logout()"
+          style="font-size:12px; color:rgba(255,255,255,0.55); background:none; border:1px solid rgba(255,255,255,0.12); border-radius:6px; padding:5px 12px; cursor:pointer;"
+          onmouseover="this.style.color='#c4f135'; this.style.borderColor='#c4f135'"
+          onmouseout="this.style.color='rgba(255,255,255,0.55)'; this.style.borderColor='rgba(255,255,255,0.12)'">
+          Salir
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8">
+
+    <!-- Tabs -->
+    <div class="flex gap-1 mb-8" style="background:#e8e8e4; border-radius:12px; padding:4px;">
+      <button (click)="setTab('dashboard')"
+        class="flex-1 flex items-center justify-center gap-2 py-3 rounded-lg transition-all cursor-pointer"
+        [style]="activeTab === 'dashboard' ? 'background:#081f11; color:white;' : 'background:transparent; color:#6b7280;'">
+        <span style="font-size:13px; font-weight:600;">Dashboard</span>
+      </button>
+      <button (click)="setTab('pendientes')"
+        class="flex-1 flex items-center justify-center gap-2 py-3 rounded-lg transition-all cursor-pointer"
+        [style]="activeTab === 'pendientes' ? 'background:#081f11; color:white;' : 'background:transparent; color:#6b7280;'">
+        <span style="font-size:13px; font-weight:600;">Pendientes</span>
+        @if (dashboard?.by_status?.en_revision) {
+          <span [style]="activeTab === 'pendientes' ? 'background:#fde68a; color:#78350f; padding:1px 8px; border-radius:999px; font-size:11px; font-weight:800;' : 'background:#fde68a; color:#78350f; padding:1px 8px; border-radius:999px; font-size:11px; font-weight:800;'">
+            {{ dashboard?.by_status?.en_revision }}
+          </span>
+        }
+      </button>
+      <button (click)="setTab('aprobadas')"
+        class="flex-1 flex items-center justify-center gap-2 py-3 rounded-lg transition-all cursor-pointer"
+        [style]="activeTab === 'aprobadas' ? 'background:#081f11; color:white;' : 'background:transparent; color:#6b7280;'">
+        <span style="font-size:13px; font-weight:600;">Aprobadas</span>
+      </button>
+      <button (click)="setTab('rechazadas')"
+        class="flex-1 flex items-center justify-center gap-2 py-3 rounded-lg transition-all cursor-pointer"
+        [style]="activeTab === 'rechazadas' ? 'background:#081f11; color:white;' : 'background:transparent; color:#6b7280;'">
+        <span style="font-size:13px; font-weight:600;">Rechazadas</span>
+      </button>
+    </div>
+
+    <!-- ═══════════════ DASHBOARD ═══════════════ -->
+    @if (activeTab === 'dashboard') {
+
+      @if (loadingDashboard) {
+        <div class="flex items-center justify-center" style="padding:80px 0;">
+          <div style="width:36px; height:36px; border:3px solid rgba(196,241,53,0.2); border-top-color:#c4f135; border-radius:50%; animation:spin 0.8s linear infinite;"></div>
+        </div>
+      } @else if (dashboard) {
+
+        <!-- Section: totales por estado -->
+        <h2 style="font-family:'Bebas Neue',sans-serif; font-size:22px; color:#081f11; letter-spacing:0.04em; margin-bottom:14px;">
+          Publicaciones por estado
+        </h2>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-10">
+          <div style="background:white; border:1px solid #e8e8e4; border-radius:12px; padding:18px; border-left:4px solid #fbbf24;">
+            <div style="font-size:11px; color:#78350f; letter-spacing:0.2em; text-transform:uppercase; font-weight:700; margin-bottom:8px;">En revisión</div>
+            <div style="font-family:'Bebas Neue',sans-serif; font-size:42px; color:#081f11; line-height:1;">{{ dashboard.by_status.en_revision || 0 }}</div>
+          </div>
+          <div style="background:white; border:1px solid #e8e8e4; border-radius:12px; padding:18px; border-left:4px solid #c4f135;">
+            <div style="font-size:11px; color:#1a7a3e; letter-spacing:0.2em; text-transform:uppercase; font-weight:700; margin-bottom:8px;">Activas</div>
+            <div style="font-family:'Bebas Neue',sans-serif; font-size:42px; color:#081f11; line-height:1;">{{ dashboard.by_status.activa || 0 }}</div>
+          </div>
+          <div style="background:white; border:1px solid #e8e8e4; border-radius:12px; padding:18px; border-left:4px solid #fca5a5;">
+            <div style="font-size:11px; color:#7f1d1d; letter-spacing:0.2em; text-transform:uppercase; font-weight:700; margin-bottom:8px;">Rechazadas</div>
+            <div style="font-family:'Bebas Neue',sans-serif; font-size:42px; color:#081f11; line-height:1;">{{ dashboard.by_status.rechazada || 0 }}</div>
+          </div>
+          <div style="background:white; border:1px solid #e8e8e4; border-radius:12px; padding:18px; border-left:4px solid #9ca3af;">
+            <div style="font-size:11px; color:#374151; letter-spacing:0.2em; text-transform:uppercase; font-weight:700; margin-bottom:8px;">Inactivas</div>
+            <div style="font-family:'Bebas Neue',sans-serif; font-size:42px; color:#081f11; line-height:1;">{{ dashboard.by_status.inactiva || 0 }}</div>
+          </div>
+        </div>
+
+        <!-- Section: totales comunidad -->
+        <h2 style="font-family:'Bebas Neue',sans-serif; font-size:22px; color:#081f11; letter-spacing:0.04em; margin-bottom:14px;">
+          Comunidad
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-10">
+          <div style="background:#081f11; color:white; border-radius:12px; padding:22px; display:flex; align-items:center; justify-content:space-between;">
+            <div>
+              <div style="font-size:11px; color:#c4f135; letter-spacing:0.2em; text-transform:uppercase; font-weight:700; margin-bottom:6px;">Publicadores</div>
+              <div style="font-family:'Bebas Neue',sans-serif; font-size:48px; line-height:1;">{{ dashboard.publishers_total }}</div>
+            </div>
+            <div style="font-size:32px; opacity:0.6;">👤</div>
+          </div>
+          <div style="background:#081f11; color:white; border-radius:12px; padding:22px; display:flex; align-items:center; justify-content:space-between;">
+            <div>
+              <div style="font-size:11px; color:#c4f135; letter-spacing:0.2em; text-transform:uppercase; font-weight:700; margin-bottom:6px;">Escuelas / Academias</div>
+              <div style="font-family:'Bebas Neue',sans-serif; font-size:48px; line-height:1;">{{ dashboard.organizations_total }}</div>
+            </div>
+            <div style="font-size:32px; opacity:0.6;">🏟️</div>
+          </div>
+        </div>
+
+        <!-- Section: actividad últimos 7 días -->
+        <h2 style="font-family:'Bebas Neue',sans-serif; font-size:22px; color:#081f11; letter-spacing:0.04em; margin-bottom:14px;">
+          Actividad últimos 7 días
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-10">
+          <div style="background:white; border:1px solid #e8e8e4; border-radius:12px; padding:18px;">
+            <div style="font-size:11px; color:#6b7280; letter-spacing:0.18em; text-transform:uppercase; font-weight:700; margin-bottom:8px;">Nuevas</div>
+            <div style="font-family:'Bebas Neue',sans-serif; font-size:36px; color:#081f11; line-height:1;">{{ dashboard.activity_7d.new }}</div>
+            <div style="font-size:11px; color:#9ca3af; margin-top:4px;">publicaciones creadas</div>
+          </div>
+          <div style="background:white; border:1px solid #e8e8e4; border-radius:12px; padding:18px;">
+            <div style="font-size:11px; color:#1a7a3e; letter-spacing:0.18em; text-transform:uppercase; font-weight:700; margin-bottom:8px;">Aprobadas</div>
+            <div style="font-family:'Bebas Neue',sans-serif; font-size:36px; color:#081f11; line-height:1;">{{ dashboard.activity_7d.approved }}</div>
+            <div style="font-size:11px; color:#9ca3af; margin-top:4px;">moderadas a activa</div>
+          </div>
+          <div style="background:white; border:1px solid #e8e8e4; border-radius:12px; padding:18px;">
+            <div style="font-size:11px; color:#b91c1c; letter-spacing:0.18em; text-transform:uppercase; font-weight:700; margin-bottom:8px;">Rechazadas</div>
+            <div style="font-family:'Bebas Neue',sans-serif; font-size:36px; color:#081f11; line-height:1;">{{ dashboard.activity_7d.rejected }}</div>
+            <div style="font-size:11px; color:#9ca3af; margin-top:4px;">con notas de revisión</div>
+          </div>
+        </div>
+
+        <!-- Section: top regiones -->
+        <h2 style="font-family:'Bebas Neue',sans-serif; font-size:22px; color:#081f11; letter-spacing:0.04em; margin-bottom:14px;">
+          Top 5 regiones
+        </h2>
+        <div style="background:white; border:1px solid #e8e8e4; border-radius:12px; overflow:hidden;">
+          @if (dashboard.top_regions.length === 0) {
+            <div style="padding:32px; text-align:center; color:#9ca3af; font-size:13px;">
+              Sin datos de regiones aún.
+            </div>
+          } @else {
+            @for (r of dashboard.top_regions; track r.region; let i = $index) {
+              <div style="display:flex; align-items:center; gap:14px; padding:14px 18px; border-bottom:1px solid #f3f3f0;"
+                   [style.border-bottom]="i === dashboard.top_regions.length - 1 ? 'none' : '1px solid #f3f3f0'">
+                <div style="width:28px; height:28px; border-radius:50%; background:#081f11; color:#c4f135; display:flex; align-items:center; justify-content:center; font-family:'Bebas Neue',sans-serif; font-size:16px; flex-shrink:0;">
+                  {{ i + 1 }}
+                </div>
+                <div style="flex:1; font-size:14px; color:#081f11; font-weight:600;">{{ r.region }}</div>
+                <div style="font-family:'Bebas Neue',sans-serif; font-size:20px; color:#1a7a3e;">{{ r.total }}</div>
+              </div>
+            }
+          }
+        </div>
+
+      } @else {
+        <div style="padding:60px; text-align:center; color:#9ca3af;">
+          No se pudo cargar el dashboard.
+        </div>
+      }
+    }
+
+    <!-- ═══════════════ LISTADOS ═══════════════ -->
+    @if (activeTab !== 'dashboard') {
+
+      <!-- Search -->
+      <div class="mb-5">
+        <input
+          type="text"
+          [(ngModel)]="busqueda"
+          (ngModelChange)="onBusquedaChange()"
+          placeholder="Buscar por título, escuela, publicador o región…"
+          style="width:100%; background:white; border:1px solid #e5e7eb; border-radius:10px; padding:12px 16px; font-size:14px; outline:none; color:#081f11;"
+          onfocus="this.style.borderColor='#081f11'"
+          onblur="this.style.borderColor='#e5e7eb'">
+      </div>
+
+      @if (loadingList) {
+        <div class="flex items-center justify-center" style="padding:80px 0;">
+          <div style="width:36px; height:36px; border:3px solid rgba(196,241,53,0.2); border-top-color:#c4f135; border-radius:50%; animation:spin 0.8s linear infinite;"></div>
+        </div>
+      } @else if (publicaciones.length === 0) {
+        <div style="background:white; border:1px dashed #d1d5db; border-radius:12px; padding:60px; text-align:center;">
+          <div style="font-size:36px; margin-bottom:12px;">📭</div>
+          <div style="font-size:15px; color:#6b7280; font-weight:600;">Sin publicaciones en esta bandeja.</div>
+          @if (busqueda) {
+            <div style="font-size:13px; color:#9ca3af; margin-top:6px;">Prueba quitando el filtro de búsqueda.</div>
+          }
+        </div>
+      } @else {
+
+        <!-- Counter -->
+        <div style="font-size:12px; color:#6b7280; margin-bottom:10px; letter-spacing:0.06em;">
+          {{ total }} resultado{{ total === 1 ? '' : 's' }} · página {{ page }} de {{ totalPages }}
+        </div>
+
+        <!-- List -->
+        <div class="space-y-3">
+          @for (pub of publicaciones; track pub.id) {
+            <div style="background:white; border:1px solid #e8e8e4; border-radius:12px; padding:14px; display:flex; gap:14px; align-items:flex-start;">
+
+              <!-- Image -->
+              <div style="width:88px; height:88px; border-radius:10px; overflow:hidden; background:#f3f3f0; flex-shrink:0; display:flex; align-items:center; justify-content:center;">
+                @if (pub.image_url) {
+                  <img [src]="pub.image_url" alt="" style="width:100%; height:100%; object-fit:cover;">
+                } @else {
+                  <span style="font-size:28px; opacity:0.3;">⚽</span>
+                }
+              </div>
+
+              <!-- Info -->
+              <div style="flex:1; min-width:0;">
+                <div class="flex items-center gap-2 mb-1" style="flex-wrap:wrap;">
+                  <span [style.background]="statusBadgeColor(pub.status_code).bg"
+                        [style.color]="statusBadgeColor(pub.status_code).fg"
+                        style="font-size:10px; padding:2px 8px; border-radius:999px; font-weight:800; letter-spacing:0.08em; text-transform:uppercase;">
+                    {{ statusLabel(pub.status_code) }}
+                  </span>
+                  @if (pub.created_at) {
+                    <span style="font-size:11px; color:#9ca3af;">{{ pub.created_at | date:'dd/MM/yyyy' }}</span>
+                  }
+                </div>
+                <div style="font-weight:700; color:#081f11; font-size:15px; line-height:1.3; margin-bottom:3px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                  {{ pub.title }}
+                </div>
+                <div style="font-size:12px; color:#6b7280; margin-bottom:3px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                  @if (pub.org_name) { {{ pub.org_name }} · }
+                  @if (pub.region_name) { {{ pub.region_name }}@if (pub.commune_name) {, {{ pub.commune_name }}} }
+                </div>
+                <div style="font-size:11px; color:#9ca3af;">
+                  @if (pub.publisher_name) { por {{ pub.publisher_name }} }
+                  @if (pub.price_amount !== null && pub.price_amount !== undefined) {
+                    · {{ pub.price_amount | clpFormat }}
+                  }
+                </div>
+                @if (activeTab === 'rechazadas' && pub.review_notes) {
+                  <div style="margin-top:8px; background:#fef2f2; border-left:3px solid #fca5a5; padding:8px 10px; border-radius:4px; font-size:12px; color:#7f1d1d; line-height:1.4;">
+                    <strong style="font-size:10px; letter-spacing:0.16em; text-transform:uppercase;">Nota:</strong> {{ pub.review_notes }}
+                  </div>
+                }
+              </div>
+
+              <!-- Actions -->
+              <div class="flex flex-col gap-2" style="flex-shrink:0;">
+                <button (click)="verDetalle(pub)"
+                  style="font-size:11px; padding:6px 12px; border-radius:6px; border:1px solid #d1d5db; background:white; color:#374151; cursor:pointer; font-weight:600; letter-spacing:0.04em;"
+                  onmouseover="this.style.borderColor='#081f11'; this.style.color='#081f11'"
+                  onmouseout="this.style.borderColor='#d1d5db'; this.style.color='#374151'">
+                  Ver detalle
+                </button>
+
+                @if (activeTab === 'pendientes' || activeTab === 'rechazadas') {
+                  <button (click)="aprobar(pub)" [disabled]="aprobando"
+                    style="font-size:11px; padding:6px 12px; border-radius:6px; border:none; background:#c4f135; color:#081f11; cursor:pointer; font-weight:800; letter-spacing:0.04em;"
+                    [style.opacity]="aprobando ? '0.5' : '1'">
+                    {{ activeTab === 'rechazadas' ? 'Reabrir' : 'Aprobar' }}
+                  </button>
+                }
+
+                @if (activeTab === 'pendientes' || activeTab === 'aprobadas') {
+                  <button (click)="abrirRechazo(pub)"
+                    style="font-size:11px; padding:6px 12px; border-radius:6px; border:1px solid #fca5a5; background:white; color:#b91c1c; cursor:pointer; font-weight:700; letter-spacing:0.04em;"
+                    onmouseover="this.style.background='#fef2f2'"
+                    onmouseout="this.style.background='white'">
+                    Rechazar
+                  </button>
+                }
+              </div>
+
+            </div>
+          }
+        </div>
+
+        <!-- Pagination -->
+        @if (totalPages > 1) {
+          <div class="mt-6">
+            <app-pagination
+              [currentPage]="page"
+              [totalPages]="totalPages"
+              (pageChange)="cambiarPagina($event)">
+            </app-pagination>
+          </div>
+        }
+      }
+    }
+
+  </div>
+
+  <!-- ═══════════════ MODAL DETALLE ═══════════════ -->
+  @if (detalleAbierto) {
+    <div class="fixed inset-0 flex items-center justify-center" style="background:rgba(8,31,17,0.65); z-index:50; padding:20px;" (click)="cerrarDetalle()">
+      <div style="background:white; max-width:720px; width:100%; max-height:90vh; overflow-y:auto; border-radius:16px; box-shadow:0 20px 60px rgba(0,0,0,0.3);" (click)="$event.stopPropagation()">
+
+        <!-- Header -->
+        <div style="background:#081f11; color:white; padding:18px 22px; display:flex; align-items:center; justify-content:space-between; border-radius:16px 16px 0 0;">
+          <div>
+            <div style="font-size:10px; color:#c4f135; letter-spacing:0.24em; text-transform:uppercase; font-weight:700; margin-bottom:4px;">Ficha de publicación</div>
+            <div style="font-family:'Bebas Neue',sans-serif; font-size:22px; letter-spacing:0.03em;">Detalle completo</div>
+          </div>
+          <button (click)="cerrarDetalle()" style="background:none; border:none; color:rgba(255,255,255,0.7); font-size:22px; cursor:pointer;">✕</button>
+        </div>
+
+        <!-- Body -->
+        @if (loadingDetalle) {
+          <div class="flex items-center justify-center" style="padding:80px 0;">
+            <div style="width:36px; height:36px; border:3px solid rgba(196,241,53,0.2); border-top-color:#c4f135; border-radius:50%; animation:spin 0.8s linear infinite;"></div>
+          </div>
+        } @else if (detalle) {
+          <div style="padding:22px;">
+
+            @if (detalle.image_url) {
+              <img [src]="detalle.image_url" alt="" style="width:100%; max-height:280px; object-fit:cover; border-radius:10px; margin-bottom:18px;">
+            }
+
+            <div class="flex items-center gap-2 mb-3" style="flex-wrap:wrap;">
+              <span [style.background]="statusBadgeColor(detalle.status_code).bg"
+                    [style.color]="statusBadgeColor(detalle.status_code).fg"
+                    style="font-size:10px; padding:3px 10px; border-radius:999px; font-weight:800; letter-spacing:0.1em; text-transform:uppercase;">
+                {{ statusLabel(detalle.status_code) }}
+              </span>
+              @if (detalle.created_at) {
+                <span style="font-size:11px; color:#9ca3af;">Creada: {{ detalle.created_at | date:'dd/MM/yyyy HH:mm' }}</span>
+              }
+              @if (detalle.reviewed_at) {
+                <span style="font-size:11px; color:#9ca3af;">· Revisada: {{ detalle.reviewed_at | date:'dd/MM/yyyy HH:mm' }}</span>
+              }
+            </div>
+
+            <h3 style="font-family:'Bebas Neue',sans-serif; font-size:28px; color:#081f11; line-height:1.1; margin-bottom:4px;">{{ detalle.title }}</h3>
+            @if (detalle.org_name) {
+              <div style="font-size:13px; color:#6b7280; margin-bottom:14px;">
+                @if (detalle.org_type_label) { <span style="color:#1a7a3e; font-weight:700;">{{ detalle.org_type_label }}</span> · }
+                {{ detalle.org_name }}
+              </div>
+            }
+
+            @if (detalle.description) {
+              <p style="font-size:14px; color:#374151; line-height:1.55; margin-bottom:18px; white-space:pre-line;">{{ detalle.description }}</p>
+            }
+
+            <!-- Grid de metadatos -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+              @if (detalle.region_name) {
+                <div style="background:#fafaf8; border:1px solid #e8e8e4; border-radius:8px; padding:10px 12px;">
+                  <div style="font-size:10px; color:#6b7280; letter-spacing:0.16em; text-transform:uppercase; font-weight:700;">Ubicación</div>
+                  <div style="font-size:13px; color:#081f11; margin-top:3px;">
+                    {{ detalle.region_name }}@if (detalle.commune_name) {, {{ detalle.commune_name }}}
+                  </div>
+                  @if (detalle.address_line) {
+                    <div style="font-size:12px; color:#6b7280; margin-top:2px;">{{ detalle.address_line }}</div>
+                  }
+                </div>
+              }
+
+              @if (detalle.price_amount !== null && detalle.price_amount !== undefined) {
+                <div style="background:#fafaf8; border:1px solid #e8e8e4; border-radius:8px; padding:10px 12px;">
+                  <div style="font-size:10px; color:#6b7280; letter-spacing:0.16em; text-transform:uppercase; font-weight:700;">Precio mensual</div>
+                  <div style="font-family:'Bebas Neue',sans-serif; font-size:22px; color:#1a7a3e; line-height:1; margin-top:3px;">{{ detalle.price_amount | clpFormat }}</div>
+                </div>
+              }
+
+              @if (detalle.gender_target) {
+                <div style="background:#fafaf8; border:1px solid #e8e8e4; border-radius:8px; padding:10px 12px;">
+                  <div style="font-size:10px; color:#6b7280; letter-spacing:0.16em; text-transform:uppercase; font-weight:700;">Género</div>
+                  <div style="font-size:13px; color:#081f11; margin-top:3px; text-transform:capitalize;">{{ detalle.gender_target }}</div>
+                </div>
+              }
+
+              @if (detalle.contact_phone || detalle.contact_email) {
+                <div style="background:#fafaf8; border:1px solid #e8e8e4; border-radius:8px; padding:10px 12px;">
+                  <div style="font-size:10px; color:#6b7280; letter-spacing:0.16em; text-transform:uppercase; font-weight:700;">Contacto</div>
+                  @if (detalle.contact_phone) { <div style="font-size:12px; color:#081f11; margin-top:3px;">📞 {{ detalle.contact_phone }}</div> }
+                  @if (detalle.contact_email) { <div style="font-size:12px; color:#081f11;">✉️ {{ detalle.contact_email }}</div> }
+                </div>
+              }
+            </div>
+
+            <!-- Categorías -->
+            @if (detalle.publication_ages && detalle.publication_ages.length > 0) {
+              <div style="margin-bottom:14px;">
+                <div style="font-size:10px; color:#6b7280; letter-spacing:0.16em; text-transform:uppercase; font-weight:700; margin-bottom:6px;">Categorías</div>
+                <div class="flex gap-1" style="flex-wrap:wrap;">
+                  @for (a of detalle.publication_ages; track a.age_id) {
+                    <span style="background:#081f11; color:#c4f135; padding:3px 10px; border-radius:999px; font-size:11px; font-weight:700; letter-spacing:0.06em;">{{ a.label }}</span>
+                  }
+                </div>
+              </div>
+            }
+
+            <!-- Horarios -->
+            @if (detalle.publication_time_slots && detalle.publication_time_slots.length > 0) {
+              <div style="margin-bottom:14px;">
+                <div style="font-size:10px; color:#6b7280; letter-spacing:0.16em; text-transform:uppercase; font-weight:700; margin-bottom:6px;">Horarios</div>
+                <div class="space-y-1">
+                  @for (s of detalle.publication_time_slots; track $index) {
+                    <div style="background:#fafaf8; border:1px solid #e8e8e4; border-radius:6px; padding:6px 10px; font-size:12px; color:#081f11; display:flex; gap:10px;">
+                      <span style="font-weight:700; color:#1a7a3e; min-width:90px;">{{ s.weekday_label }}</span>
+                      <span>{{ s.start_slot_label }} – {{ s.end_slot_label }}</span>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+
+            <!-- Links -->
+            @if (detalle.social_links && detalle.social_links.length > 0) {
+              <div style="margin-bottom:14px;">
+                <div style="font-size:10px; color:#6b7280; letter-spacing:0.16em; text-transform:uppercase; font-weight:700; margin-bottom:6px;">Enlaces</div>
+                <div class="flex gap-2" style="flex-wrap:wrap;">
+                  @for (l of detalle.social_links; track $index) {
+                    <a [href]="l.link" target="_blank" rel="noopener"
+                       style="font-size:11px; padding:4px 10px; border:1px solid #d1d5db; border-radius:999px; color:#1a7a3e; text-decoration:none; font-weight:600; text-transform:capitalize;">
+                      {{ l.code }} →
+                    </a>
+                  }
+                </div>
+              </div>
+            }
+
+            <!-- Review notes -->
+            @if (detalle.review_notes) {
+              <div style="background:#fef2f2; border-left:3px solid #fca5a5; padding:10px 12px; border-radius:4px; font-size:13px; color:#7f1d1d; line-height:1.45; margin-bottom:14px;">
+                <strong style="font-size:10px; letter-spacing:0.16em; text-transform:uppercase;">Notas de revisión</strong>
+                <div style="margin-top:4px;">{{ detalle.review_notes }}</div>
+              </div>
+            }
+
+            <!-- Footer actions -->
+            <div class="flex gap-2 mt-6" style="justify-content:flex-end; border-top:1px solid #e8e8e4; padding-top:14px;">
+              @if (detalle.status_code === 'en_revision' || detalle.status_code === 'rechazada') {
+                <button (click)="aprobar(detalle)" [disabled]="aprobando"
+                  style="font-size:12px; padding:8px 16px; border-radius:8px; border:none; background:#c4f135; color:#081f11; cursor:pointer; font-weight:800; letter-spacing:0.04em;">
+                  {{ detalle.status_code === 'rechazada' ? 'Reabrir y aprobar' : 'Aprobar' }}
+                </button>
+              }
+              @if (detalle.status_code === 'en_revision' || detalle.status_code === 'activa') {
+                <button (click)="abrirRechazo(detalle)"
+                  style="font-size:12px; padding:8px 16px; border-radius:8px; border:1px solid #fca5a5; background:white; color:#b91c1c; cursor:pointer; font-weight:700; letter-spacing:0.04em;">
+                  Rechazar
+                </button>
+              }
+              <button (click)="cerrarDetalle()"
+                style="font-size:12px; padding:8px 16px; border-radius:8px; border:1px solid #d1d5db; background:white; color:#374151; cursor:pointer; font-weight:600;">
+                Cerrar
+              </button>
+            </div>
+
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- ═══════════════ MODAL RECHAZO ═══════════════ -->
+  @if (rechazoAbierto) {
+    <div class="fixed inset-0 flex items-center justify-center" style="background:rgba(8,31,17,0.65); z-index:60; padding:20px;" (click)="cerrarRechazo()">
+      <div style="background:white; max-width:460px; width:100%; border-radius:16px; box-shadow:0 20px 60px rgba(0,0,0,0.3);" (click)="$event.stopPropagation()">
+
+        <div style="background:#7f1d1d; color:white; padding:18px 22px; border-radius:16px 16px 0 0;">
+          <div style="font-size:10px; color:#fecaca; letter-spacing:0.24em; text-transform:uppercase; font-weight:700; margin-bottom:4px;">Rechazar publicación</div>
+          <div style="font-family:'Bebas Neue',sans-serif; font-size:22px; letter-spacing:0.03em;">Requiere nota de revisión</div>
+        </div>
+
+        <form [formGroup]="rechazoForm" (ngSubmit)="confirmarRechazo()" style="padding:22px;">
+
+          @if (pubARechazar) {
+            <div style="background:#fafaf8; border:1px solid #e8e8e4; border-radius:8px; padding:10px 12px; margin-bottom:16px;">
+              <div style="font-size:10px; color:#6b7280; letter-spacing:0.16em; text-transform:uppercase; font-weight:700;">Publicación</div>
+              <div style="font-size:13px; color:#081f11; font-weight:600; margin-top:3px;">{{ pubARechazar.title }}</div>
+              @if (pubARechazar.org_name) {
+                <div style="font-size:12px; color:#6b7280;">{{ pubARechazar.org_name }}</div>
+              }
+            </div>
+          }
+
+          <label style="display:block; font-size:11px; color:#374151; letter-spacing:0.12em; text-transform:uppercase; font-weight:700; margin-bottom:6px;">
+            Motivo del rechazo <span style="color:#b91c1c;">*</span>
+          </label>
+          <textarea
+            formControlName="review_notes"
+            rows="5"
+            placeholder="Explica al publicador qué debe corregir para que su ficha sea aprobada (mínimo 5 caracteres)..."
+            style="width:100%; padding:10px 12px; border:1px solid #d1d5db; border-radius:8px; font-size:13px; color:#081f11; outline:none; resize:vertical; font-family:inherit;"
+            onfocus="this.style.borderColor='#081f11'"
+            onblur="this.style.borderColor='#d1d5db'"></textarea>
+          <div style="display:flex; justify-content:space-between; font-size:11px; color:#9ca3af; margin-top:4px;">
+            <span>
+              @if (rechazoForm.get('review_notes')?.touched && rechazoForm.get('review_notes')?.errors?.['required']) {
+                <span style="color:#b91c1c;">Campo obligatorio</span>
+              } @else if (rechazoForm.get('review_notes')?.touched && rechazoForm.get('review_notes')?.errors?.['minlength']) {
+                <span style="color:#b91c1c;">Mínimo 5 caracteres</span>
+              }
+            </span>
+            <span>{{ rechazoNotesCount }} / 500</span>
+          </div>
+
+          <div class="flex gap-2 mt-6" style="justify-content:flex-end;">
+            <button type="button" (click)="cerrarRechazo()"
+              style="font-size:12px; padding:8px 16px; border-radius:8px; border:1px solid #d1d5db; background:white; color:#374151; cursor:pointer; font-weight:600;">
+              Cancelar
+            </button>
+            <button type="submit" [disabled]="rechazoForm.invalid || rechazando"
+              [style.opacity]="(rechazoForm.invalid || rechazando) ? '0.5' : '1'"
+              [style.cursor]="(rechazoForm.invalid || rechazando) ? 'not-allowed' : 'pointer'"
+              style="font-size:12px; padding:8px 16px; border-radius:8px; border:none; background:#7f1d1d; color:white; font-weight:800; letter-spacing:0.04em;">
+              {{ rechazando ? 'Rechazando...' : 'Confirmar rechazo' }}
+            </button>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  }
+
+</div>

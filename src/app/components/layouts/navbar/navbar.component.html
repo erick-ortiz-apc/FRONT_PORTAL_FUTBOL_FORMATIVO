@@ -1,0 +1,55 @@
+<nav class="fixed top-0 left-0 right-0 z-50" style="background:#081f11; border-bottom:1px solid rgba(196,241,53,0.12);">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center justify-between h-16">
+
+      <a routerLink="/" class="flex items-center gap-2.5 shrink-0">
+        <div class="w-8 h-8 rounded-md flex items-center justify-center text-lg"
+             style="background:rgba(196,241,53,0.1); border:1px solid rgba(196,241,53,0.25);">⚽</div>
+        <div class="flex flex-col leading-none">
+          <span style="color:#c4f135; font-size:13px; font-weight:700; letter-spacing:0.22em; text-transform:uppercase;">Fútbol</span>
+          <span style="color:rgba(255,255,255,0.35); font-size:10px; font-weight:500; letter-spacing:0.2em; text-transform:uppercase;">Formativo</span>
+        </div>
+      </a>
+
+      <p style="color:#c4f135; font-size:11px; font-weight:700; letter-spacing:0.35em; text-transform:uppercase; margin-bottom:12px;">
+        El Portal del fútbol formativo en Chile
+      </p>
+
+      <div class="flex items-center gap-3">
+        @if (authService.isLoggedIn()) {
+          <a routerLink="/publisher"
+            class="flex items-center gap-2 text-sm font-medium transition-colors"
+            style="color:rgba(255,255,255,0.65);"
+            onmouseover="this.style.color='#c4f135'"
+            onmouseout="this.style.color='rgba(255,255,255,0.65)'">
+            @if (authService.currentUser()?.profile_image_url) {
+              <img [src]="authService.currentUser()!.profile_image_url" alt="foto"
+                class="w-8 h-8 rounded-full object-cover"
+                style="outline:2px solid #c4f135; outline-offset:1px;">
+            }
+            <span class="hidden sm:inline">Mi panel</span>
+          </a>
+          <button (click)="logout()"
+            class="text-sm px-3 py-1.5 rounded-lg transition-colors"
+            style="color:rgba(255,255,255,0.35);"
+            onmouseover="this.style.color='rgba(255,255,255,0.75)'"
+            onmouseout="this.style.color='rgba(255,255,255,0.35)'">
+            Salir
+          </button>
+        } @else {
+          <a routerLink="/login"
+            class="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg text-sm font-bold transition-all duration-200"
+            style="background:#c4f135; color:#081f11;"
+            onmouseover="this.style.opacity='0.88'"
+            onmouseout="this.style.opacity='1'">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 5v14M5 12h14"/>
+            </svg>
+            Publicar
+          </a>
+        }
+      </div>
+    </div>
+  </div>
+</nav>

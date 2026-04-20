@@ -1,0 +1,44 @@
+<div class="flex items-center gap-1">
+
+  <!-- Prev -->
+  <button (click)="prevPage()" [disabled]="currentPage === 1"
+    class="w-8 h-8 rounded-lg flex items-center justify-center transition-all disabled:opacity-30"
+    style="background:transparent; border:1.5px solid #e5e7eb; color:#6b7280;"
+    onmouseover="if(!this.disabled) { this.style.background='#081f11'; this.style.borderColor='#081f11'; this.style.color='#c4f135'; }"
+    onmouseout="this.style.background='transparent'; this.style.borderColor='#e5e7eb'; this.style.color='#6b7280';">
+    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+    </svg>
+  </button>
+
+  <!-- Páginas -->
+  @for (page of pages; track $index) {
+    @if (page !== '...') {
+      <button (click)="changePage(page)"
+        class="w-8 h-8 rounded-lg text-sm font-semibold transition-all"
+        [style.background]="currentPage === page ? '#081f11' : 'transparent'"
+        [style.color]="currentPage === page ? '#c4f135' : '#6b7280'"
+        [style.borderColor]="currentPage === page ? '#081f11' : '#e5e7eb'"
+        style="border:1.5px solid #e5e7eb;"
+        [style.border]="currentPage === page ? '1.5px solid #081f11' : '1.5px solid #e5e7eb'"
+        onmouseover="if(this.style.background !== 'rgb(8, 31, 17)') { this.style.background='rgba(8,31,17,0.06)'; this.style.borderColor='rgba(8,31,17,0.2)'; }"
+        onmouseout="if(this.style.background !== 'rgb(8, 31, 17)') { this.style.background='transparent'; this.style.borderColor='#e5e7eb'; }">
+        {{ page }}
+      </button>
+    } @else {
+      <span class="w-8 h-8 flex items-center justify-center text-sm" style="color:#9ca3af;">…</span>
+    }
+  }
+
+  <!-- Next -->
+  <button (click)="nextPage()" [disabled]="currentPage === totalPages"
+    class="w-8 h-8 rounded-lg flex items-center justify-center transition-all disabled:opacity-30"
+    style="background:transparent; border:1.5px solid #e5e7eb; color:#6b7280;"
+    onmouseover="if(!this.disabled) { this.style.background='#081f11'; this.style.borderColor='#081f11'; this.style.color='#c4f135'; }"
+    onmouseout="this.style.background='transparent'; this.style.borderColor='#e5e7eb'; this.style.color='#6b7280';">
+    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+    </svg>
+  </button>
+
+</div>

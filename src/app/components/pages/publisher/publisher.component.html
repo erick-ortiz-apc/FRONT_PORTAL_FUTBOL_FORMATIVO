@@ -1,0 +1,900 @@
+<div style="min-height:100vh; background:#fafaf8;">
+
+  <!-- Header -->
+  <header style="background:#081f11; border-bottom:2px solid #c4f135;">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div style="width:36px; height:36px; background:#c4f135; border-radius:8px; display:flex; align-items:center; justify-content:center;">
+          <span style="font-size:18px;">⚽</span>
+        </div>
+        <div>
+          <div style="font-family:'Bebas Neue',sans-serif; font-size:18px; color:white; letter-spacing:0.05em;">Portal Fútbol Formativo</div>
+          <div style="font-size:11px; color:rgba(255,255,255,0.45);">Panel del publicador</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        @if (!editandoPerfil) {
+          <div class="flex items-center gap-2">
+            @if (perfil?.profile_image_url) {
+              <img [src]="perfil!.profile_image_url" style="width:30px; height:30px; border-radius:50%; border:1.5px solid #c4f135; object-fit:cover;" alt="">
+            }
+            <span style="font-size:13px; color:rgba(255,255,255,0.7);">{{ perfil?.display_name || authService.currentUser()?.display_name }}</span>
+            <button (click)="iniciarEditarPerfil()" style="font-size:11px; color:#c4f135; background:none; border:none; cursor:pointer; padding:0;">editar</button>
+          </div>
+        } @else {
+          <form [formGroup]="perfilForm" class="flex items-center gap-2" (ngSubmit)="guardarPerfil()">
+            <input formControlName="display_name" style="background:rgba(255,255,255,0.1); border:1px solid rgba(196,241,53,0.5); border-radius:6px; padding:4px 8px; font-size:12px; color:white; outline:none; width:160px;">
+            <button type="submit" [disabled]="savingPerfil" style="background:#c4f135; color:#081f11; border:none; border-radius:6px; padding:4px 10px; font-size:12px; font-weight:700; cursor:pointer;">OK</button>
+            <button type="button" (click)="cancelarPerfil()" style="background:none; border:none; color:rgba(255,255,255,0.5); font-size:12px; cursor:pointer;">✕</button>
+          </form>
+        }
+        <button (click)="return()"
+          style="font-size:12px; color:rgba(255,255,255,0.45); background:none; border:1px solid rgba(255,255,255,0.12); border-radius:6px; padding:5px 12px; cursor:pointer;"
+          onmouseover="this.style.color='#c4f135'; this.style.borderColor='#c4f135'"
+          onmouseout="this.style.color='rgba(255,255,255,0.45)'; this.style.borderColor='rgba(255,255,255,0.12)'">
+          Volver
+        </button>
+        <button (click)="logout()"
+          style="font-size:12px; color:rgba(255,255,255,0.45); background:none; border:1px solid rgba(255,255,255,0.12); border-radius:6px; padding:5px 12px; cursor:pointer;"
+          onmouseover="this.style.color='#c4f135'; this.style.borderColor='#c4f135'"
+          onmouseout="this.style.color='rgba(255,255,255,0.45)'; this.style.borderColor='rgba(255,255,255,0.12)'">
+          Salir
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Messages -->
+  @if (error) {
+    <div style="background:rgba(239,68,68,0.08); border-bottom:1px solid rgba(239,68,68,0.2);">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
+        <span style="font-size:13px; color:#b91c1c;">{{ error }}</span>
+        <button (click)="error=''" style="color:#b91c1c; background:none; border:none; cursor:pointer; font-size:16px;">✕</button>
+      </div>
+    </div>
+  }
+  @if (success) {
+    <div style="background:rgba(196,241,53,0.1); border-bottom:1px solid rgba(196,241,53,0.3);">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
+        <span style="font-size:13px; color:#4d7a00;">✓ {{ success }}</span>
+        <button (click)="success=''" style="color:#4d7a00; background:none; border:none; cursor:pointer; font-size:16px;">✕</button>
+      </div>
+    </div>
+  }
+
+  <!-- Loading -->
+  @if (loading) {
+    <div class="flex items-center justify-center" style="padding:80px 0;">
+      <div style="width:36px; height:36px; border:3px solid rgba(196,241,53,0.2); border-top-color:#c4f135; border-radius:50%; animation:spin 0.8s linear infinite;"></div>
+    </div>
+  } @else {
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-8">
+
+      <!-- Tabs -->
+      <div class="flex gap-1 mb-8" style="background:#e8e8e4; border-radius:12px; padding:4px;">
+        <button (click)="setTab('org')"
+          class="flex-1 flex items-center justify-center gap-2 py-3 rounded-lg transition-all cursor-pointer"
+          [style]="activeTab === 'org' ? 'background:#081f11; color:white;' : 'background:transparent; color:#6b7280;'">
+          <span [style]="activeTab === 'org' ? 'background:#c4f135; color:#081f11; width:20px; height:20px; border-radius:50%; font-size:11px; font-weight:800; display:inline-flex; align-items:center; justify-content:center;' : 'background:#d1d5db; color:#6b7280; width:20px; height:20px; border-radius:50%; font-size:11px; font-weight:800; display:inline-flex; align-items:center; justify-content:center;'">1</span>
+          <span style="font-size:13px; font-weight:600;">Organización</span>
+        </button>
+        <button (click)="setTab('venue')"
+          class="flex-1 flex items-center justify-center gap-2 py-3 rounded-lg transition-all cursor-pointer"
+          [style]="activeTab === 'venue' ? 'background:#081f11; color:white;' : 'background:transparent; color:#6b7280;'">
+          <span [style]="activeTab === 'venue' ? 'background:#c4f135; color:#081f11; width:20px; height:20px; border-radius:50%; font-size:11px; font-weight:800; display:inline-flex; align-items:center; justify-content:center;' : 'background:#d1d5db; color:#6b7280; width:20px; height:20px; border-radius:50%; font-size:11px; font-weight:800; display:inline-flex; align-items:center; justify-content:center;'">2</span>
+          <span style="font-size:13px; font-weight:600;">Sede</span>
+        </button>
+        <button (click)="setTab('pub')"
+          class="flex-1 flex items-center justify-center gap-2 py-3 rounded-lg transition-all cursor-pointer"
+          [style]="activeTab === 'pub' ? 'background:#081f11; color:white;' : 'background:transparent; color:#6b7280;'">
+          <span [style]="activeTab === 'pub' ? 'background:#c4f135; color:#081f11; width:20px; height:20px; border-radius:50%; font-size:11px; font-weight:800; display:inline-flex; align-items:center; justify-content:center;' : 'background:#d1d5db; color:#6b7280; width:20px; height:20px; border-radius:50%; font-size:11px; font-weight:800; display:inline-flex; align-items:center; justify-content:center;'">3</span>
+          <span style="font-size:13px; font-weight:600;">Publicación</span>
+        </button>
+        <button (click)="setTab('metrics')"
+          class="flex-1 flex items-center justify-center gap-2 py-3 rounded-lg transition-all cursor-pointer"
+          [style]="activeTab === 'metrics' ? 'background:#081f11; color:white;' : 'background:transparent; color:#6b7280;'">
+          <span [style]="activeTab === 'metrics' ? 'background:#c4f135; color:#081f11; width:20px; height:20px; border-radius:50%; font-size:11px; font-weight:800; display:inline-flex; align-items:center; justify-content:center;' : 'background:#d1d5db; color:#6b7280; width:20px; height:20px; border-radius:50%; font-size:11px; font-weight:800; display:inline-flex; align-items:center; justify-content:center;'">4</span>
+          <span style="font-size:13px; font-weight:600;">Métricas</span>
+        </button>
+      </div>
+
+      <!-- ═══════════ TAB: ORGANIZACIÓN ═══════════ -->
+      @if (activeTab === 'org') {
+        <div style="background:white; border-radius:16px; border:1px solid #e5e7eb; overflow:hidden;">
+          <div class="flex items-center justify-between px-6 py-5" style="border-bottom:1px solid #f3f4f6;">
+            <div>
+              <h2 style="font-family:'Bebas Neue',sans-serif; font-size:22px; color:#081f11; letter-spacing:0.04em;">Datos de la organización</h2>
+              <p style="font-size:12px; color:#9ca3af; margin-top:2px;">Academia, escuela o club que gestiona las actividades formativas</p>
+            </div>
+            @if (!editandoOrg) {
+              <button (click)="editarOrg()" style="background:#081f11; color:#c4f135; border:none; border-radius:8px; padding:8px 18px; font-size:13px; font-weight:700; cursor:pointer;">
+                {{ organization ? 'Editar' : 'Completar datos' }}
+              </button>
+            }
+          </div>
+
+          @if (!editandoOrg) {
+            @if (organization) {
+              <div class="grid grid-cols-2 gap-x-8 gap-y-5 px-6 py-6">
+                <div>
+                  <div style="font-size:10px; font-weight:700; letter-spacing:0.15em; text-transform:uppercase; color:#9ca3af; margin-bottom:4px;">Tipo</div>
+                  <div style="font-size:15px; color:#111827;">{{ organization.org_type_label || '—' }}</div>
+                </div>
+                <div>
+                  <div style="font-size:10px; font-weight:700; letter-spacing:0.15em; text-transform:uppercase; color:#9ca3af; margin-bottom:4px;">Nombre</div>
+                  <div style="font-size:15px; color:#111827; font-weight:600;">{{ organization.name }}</div>
+                </div>
+                <div class="col-span-2">
+                  <div style="font-size:10px; font-weight:700; letter-spacing:0.15em; text-transform:uppercase; color:#9ca3af; margin-bottom:4px;">Descripción</div>
+                  <div style="font-size:14px; color:#374151; line-height:1.6;">{{ organization.description || '—' }}</div>
+                </div>
+                <div>
+                  <div style="font-size:10px; font-weight:700; letter-spacing:0.15em; text-transform:uppercase; color:#9ca3af; margin-bottom:4px;">Teléfono</div>
+                  <div style="font-size:14px; color:#111827;">{{ organization.contact_phone || '—' }}</div>
+                </div>
+                <div>
+                  <div style="font-size:10px; font-weight:700; letter-spacing:0.15em; text-transform:uppercase; color:#9ca3af; margin-bottom:4px;">Email</div>
+                  <div style="font-size:14px; color:#111827;">{{ organization.contact_email || '—' }}</div>
+                </div>
+              </div>
+            } @else {
+              <div class="flex flex-col items-center py-12">
+                <div style="font-size:40px; margin-bottom:12px;">🏟️</div>
+                <p style="font-size:14px; color:#9ca3af; text-align:center;">Aún no has completado los datos de tu organización.<br>Comienza aquí para poder publicar tu ficha.</p>
+              </div>
+            }
+          } @else {
+            <form [formGroup]="orgForm" class="px-6 py-6 grid grid-cols-2 gap-x-6 gap-y-5">
+              <div>
+                <label style="font-size:11px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:#6b7280; display:block; margin-bottom:6px;">Tipo de organización *</label>
+                <select formControlName="organization_type_id"
+                  class="w-full px-4 py-3 rounded-lg text-sm focus:outline-none"
+                  style="background:#fafaf8; border:1.5px solid #e5e7eb;"
+                  onfocus="this.style.borderColor='#c4f135'" onblur="this.style.borderColor='#e5e7eb'">
+                  <option [value]="null">Selecciona tipo</option>
+                  @for (ot of orgTypes; track ot.id) {
+                    <option [value]="ot.id">{{ ot.label }}</option>
+                  }
+                </select>
+                @if (fo['organization_type_id'].invalid && fo['organization_type_id'].touched) {
+                  <span style="font-size:11px; color:#ef4444;">Requerido</span>
+                }
+              </div>
+              <div>
+                <label style="font-size:11px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:#6b7280; display:block; margin-bottom:6px;">Nombre de la organización *</label>
+                <input formControlName="name" type="text" placeholder="Ej: Academia Fútbol Formativo Norte"
+                  class="w-full px-4 py-3 rounded-lg text-sm focus:outline-none"
+                  style="background:#fafaf8; border:1.5px solid #e5e7eb;"
+                  onfocus="this.style.borderColor='#c4f135'" onblur="this.style.borderColor='#e5e7eb'">
+                @if (fo['name'].invalid && fo['name'].touched) {
+                  <span style="font-size:11px; color:#ef4444;">Mínimo 3 caracteres</span>
+                }
+              </div>
+              <div class="col-span-2">
+                <label style="font-size:11px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:#6b7280; display:block; margin-bottom:6px;">Descripción</label>
+                <textarea formControlName="description" rows="3" placeholder="Cuéntanos sobre tu academia..."
+                  class="w-full px-4 py-3 rounded-lg text-sm focus:outline-none resize-none"
+                  style="background:#fafaf8; border:1.5px solid #e5e7eb;"
+                  onfocus="this.style.borderColor='#c4f135'" onblur="this.style.borderColor='#e5e7eb'"></textarea>
+              </div>
+              <div>
+                <label style="font-size:11px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:#6b7280; display:block; margin-bottom:6px;">Teléfono</label>
+                <input formControlName="contact_phone" type="tel" placeholder="+56 9 1234 5678"
+                  class="w-full px-4 py-3 rounded-lg text-sm focus:outline-none"
+                  style="background:#fafaf8; border:1.5px solid #e5e7eb;"
+                  onfocus="this.style.borderColor='#c4f135'" onblur="this.style.borderColor='#e5e7eb'">
+              </div>
+              <div>
+                <label style="font-size:11px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:#6b7280; display:block; margin-bottom:6px;">Email de contacto</label>
+                <input formControlName="contact_email" type="email" placeholder="contacto@academia.cl"
+                  class="w-full px-4 py-3 rounded-lg text-sm focus:outline-none"
+                  style="background:#fafaf8; border:1.5px solid #e5e7eb;"
+                  onfocus="this.style.borderColor='#c4f135'" onblur="this.style.borderColor='#e5e7eb'">
+                @if (fo['contact_email'].invalid && fo['contact_email'].touched) {
+                  <span style="font-size:11px; color:#ef4444;">Email inválido</span>
+                }
+              </div>
+              <div class="col-span-2 flex gap-3 justify-end pt-2">
+                <button type="button" (click)="cancelarOrg()"
+                  style="background:transparent; border:1.5px solid #e5e7eb; color:#6b7280; border-radius:8px; padding:10px 20px; font-size:13px; cursor:pointer;">
+                  Cancelar
+                </button>
+                <button type="button" (click)="guardarOrg()" [disabled]="savingOrg"
+                  style="background:#081f11; color:#c4f135; border:none; border-radius:8px; padding:10px 24px; font-size:13px; font-weight:700; cursor:pointer;">
+                  {{ savingOrg ? 'Guardando...' : 'Guardar organización' }}
+                </button>
+              </div>
+            </form>
+          }
+        </div>
+      }
+
+      <!-- ═══════════ TAB: SEDE ═══════════ -->
+      @if (activeTab === 'venue') {
+        <div style="background:white; border-radius:16px; border:1px solid #e5e7eb; overflow:hidden;">
+          <div class="flex items-center justify-between px-6 py-5" style="border-bottom:1px solid #f3f4f6;">
+            <div>
+              <h2 style="font-family:'Bebas Neue',sans-serif; font-size:22px; color:#081f11; letter-spacing:0.04em;">Sede de entrenamiento</h2>
+              <p style="font-size:12px; color:#9ca3af; margin-top:2px;">Ubicación donde se realizan los entrenamientos</p>
+            </div>
+            @if (!editandoVenue) {
+              <button (click)="editarVenue()"
+                [disabled]="!organization"
+                [style]="!organization ? 'opacity:0.4; background:#081f11; color:#c4f135; border:none; border-radius:8px; padding:8px 18px; font-size:13px; font-weight:700; cursor:not-allowed;' : 'background:#081f11; color:#c4f135; border:none; border-radius:8px; padding:8px 18px; font-size:13px; font-weight:700; cursor:pointer;'">
+                {{ venue ? 'Editar' : 'Agregar sede' }}
+              </button>
+            }
+          </div>
+
+          @if (!organization) {
+            <div class="flex flex-col items-center py-12">
+              <div style="font-size:36px; margin-bottom:12px;">⚠️</div>
+              <p style="font-size:14px; color:#9ca3af; text-align:center;">Primero debes completar los datos de tu organización.</p>
+            </div>
+          } @else if (!editandoVenue) {
+            @if (venue) {
+              <div class="grid grid-cols-2 gap-x-8 gap-y-5 px-6 py-6">
+                <div>
+                  <div style="font-size:10px; font-weight:700; letter-spacing:0.15em; text-transform:uppercase; color:#9ca3af; margin-bottom:4px;">Nombre de la sede</div>
+                  <div style="font-size:15px; color:#111827; font-weight:600;">{{ venue.name }}</div>
+                </div>
+                <div>
+                  <div style="font-size:10px; font-weight:700; letter-spacing:0.15em; text-transform:uppercase; color:#9ca3af; margin-bottom:4px;">Región</div>
+                  <div style="font-size:14px; color:#111827;">{{ venue.region_name || '—' }}</div>
+                </div>
+                <div>
+                  <div style="font-size:10px; font-weight:700; letter-spacing:0.15em; text-transform:uppercase; color:#9ca3af; margin-bottom:4px;">Comuna</div>
+                  <div style="font-size:14px; color:#111827;">{{ venue.commune_name || '—' }}</div>
+                </div>
+                <div>
+                  <div style="font-size:10px; font-weight:700; letter-spacing:0.15em; text-transform:uppercase; color:#9ca3af; margin-bottom:4px;">Dirección</div>
+                  <div style="font-size:14px; color:#111827;">{{ venue.address_line || '—' }}</div>
+                </div>
+                @if (venue.latitude && venue.longitude) {
+                  <div>
+                    <div style="font-size:10px; font-weight:700; letter-spacing:0.15em; text-transform:uppercase; color:#9ca3af; margin-bottom:4px;">Coordenadas</div>
+                    <div style="font-size:13px; color:#6b7280; font-family:monospace;">{{ venue.latitude }}, {{ venue.longitude }}</div>
+                  </div>
+                }
+              </div>
+            } @else {
+              <div class="flex flex-col items-center py-12">
+                <div style="font-size:40px; margin-bottom:12px;">📍</div>
+                <p style="font-size:14px; color:#9ca3af; text-align:center;">Aún no has agregado la sede de entrenamiento.</p>
+              </div>
+            }
+          } @else {
+            <form [formGroup]="venueForm" class="px-6 py-6 grid grid-cols-2 gap-x-6 gap-y-5">
+              <div class="col-span-2">
+                <label style="font-size:11px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:#6b7280; display:block; margin-bottom:6px;">Nombre de la sede *</label>
+                <input formControlName="name" type="text" placeholder="Ej: Cancha Municipal Las Condes"
+                  class="w-full px-4 py-3 rounded-lg text-sm focus:outline-none"
+                  style="background:#fafaf8; border:1.5px solid #e5e7eb;"
+                  onfocus="this.style.borderColor='#c4f135'" onblur="this.style.borderColor='#e5e7eb'">
+                @if (fv['name'].invalid && fv['name'].touched) {
+                  <span style="font-size:11px; color:#ef4444;">Requerido</span>
+                }
+              </div>
+              <div>
+                <label style="font-size:11px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:#6b7280; display:block; margin-bottom:6px;">Región *</label>
+                <select formControlName="region_id"
+                  class="w-full px-4 py-3 rounded-lg text-sm focus:outline-none"
+                  style="background:#fafaf8; border:1.5px solid #e5e7eb;"
+                  onfocus="this.style.borderColor='#c4f135'" onblur="this.style.borderColor='#e5e7eb'">
+                  <option [value]="null">Selecciona región</option>
+                  @for (r of regiones; track r.id) {
+                    <option [value]="r.id">{{ r.name }}</option>
+                  }
+                </select>
+                @if (fv['region_id'].invalid && fv['region_id'].touched) {
+                  <span style="font-size:11px; color:#ef4444;">Requerido</span>
+                }
+              </div>
+              <div>
+                <label style="font-size:11px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:#6b7280; display:block; margin-bottom:6px;">Comuna *</label>
+                <select formControlName="commune_id"
+                  class="w-full px-4 py-3 rounded-lg text-sm focus:outline-none"
+                  [style.opacity]="comunasVenue.length === 0 ? '0.5' : '1'"
+                  style="background:#fafaf8; border:1.5px solid #e5e7eb;"
+                  onfocus="this.style.borderColor='#c4f135'" onblur="this.style.borderColor='#e5e7eb'">
+                  <option [value]="null">{{ comunasVenue.length === 0 ? 'Selecciona región' : 'Selecciona comuna' }}</option>
+                  @for (c of comunasVenue; track c.id) {
+                    <option [value]="c.id">{{ c.name }}</option>
+                  }
+                </select>
+                @if (fv['commune_id'].invalid && fv['commune_id'].touched) {
+                  <span style="font-size:11px; color:#ef4444;">Requerido</span>
+                }
+              </div>
+              <div class="col-span-2">
+                <label style="font-size:11px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:#6b7280; display:block; margin-bottom:6px;">Dirección</label>
+                <input formControlName="address_line" type="text" placeholder="Av. Principal 123, Santiago"
+                  class="w-full px-4 py-3 rounded-lg text-sm focus:outline-none"
+                  style="background:#fafaf8; border:1.5px solid #e5e7eb;"
+                  onfocus="this.style.borderColor='#c4f135'" onblur="this.style.borderColor='#e5e7eb'">
+              </div>
+              <div>
+                <label style="font-size:11px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:#6b7280; display:block; margin-bottom:6px;">Latitud <span style="font-weight:400; opacity:0.6;">(opcional)</span></label>
+                <input formControlName="latitude" type="number" step="0.000001" placeholder="-33.4569"
+                  class="w-full px-4 py-3 rounded-lg text-sm focus:outline-none"
+                  style="background:#fafaf8; border:1.5px solid #e5e7eb;"
+                  onfocus="this.style.borderColor='#c4f135'" onblur="this.style.borderColor='#e5e7eb'">
+              </div>
+              <div>
+                <label style="font-size:11px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:#6b7280; display:block; margin-bottom:6px;">Longitud <span style="font-weight:400; opacity:0.6;">(opcional)</span></label>
+                <input formControlName="longitude" type="number" step="0.000001" placeholder="-70.6483"
+                  class="w-full px-4 py-3 rounded-lg text-sm focus:outline-none"
+                  style="background:#fafaf8; border:1.5px solid #e5e7eb;"
+                  onfocus="this.style.borderColor='#c4f135'" onblur="this.style.borderColor='#e5e7eb'">
+              </div>
+              <div class="col-span-2 flex gap-3 justify-end pt-2">
+                <button type="button" (click)="cancelarVenue()"
+                  style="background:transparent; border:1.5px solid #e5e7eb; color:#6b7280; border-radius:8px; padding:10px 20px; font-size:13px; cursor:pointer;">
+                  Cancelar
+                </button>
+                <button type="button" (click)="guardarVenue()" [disabled]="savingVenue"
+                  style="background:#081f11; color:#c4f135; border:none; border-radius:8px; padding:10px 24px; font-size:13px; font-weight:700; cursor:pointer;">
+                  {{ savingVenue ? 'Guardando...' : 'Guardar sede' }}
+                </button>
+              </div>
+            </form>
+          }
+        </div>
+      }
+
+      <!-- ═══════════ TAB: PUBLICACIÓN ═══════════ -->
+      @if (activeTab === 'pub') {
+
+        <!-- Publication card -->
+        <div style="background:white; border-radius:16px; border:1px solid #e5e7eb; overflow:hidden;">
+          <div class="flex items-center justify-between px-6 py-5" style="border-bottom:1px solid #f3f4f6;">
+            <div class="flex items-center gap-3">
+              <h2 style="font-family:'Bebas Neue',sans-serif; font-size:22px; color:#081f11; letter-spacing:0.04em;">Ficha de la escuela</h2>
+              @if (publication) {
+                <span class="px-3 py-1 rounded-full text-xs font-semibold" [style]="getStatusStyle(publication.status_code)">
+                  {{ getStatusLabel(publication.status_code) }}
+                </span>
+              }
+            </div>
+            @if (!editandoPub) {
+              <div class="flex items-center gap-2">
+                @if (publication?.status_id === 3) {
+                  <button (click)="cambiarEstado('inactiva')"
+                    class="px-3 py-2 rounded-lg text-sm focus:outline-none"
+                    style="background:#fca5a5; border:1.5px solid #fca5a5; color:#374151;">
+                    Desactivar
+                  </button>
+                }
+                @if (publication?.status_id === 4) {
+                  <button (click)="cambiarEstado('activa')"
+                    class="px-3 py-2 rounded-lg text-sm focus:outline-none"
+                    style="background:#c4f135; border:1.5px solid #c4f135; color:#374151;">
+                    Activar
+                  </button>
+                }
+                <button (click)="editarPub()"
+                  [disabled]="!organization"
+                  [style]="!organization ? 'opacity:0.4; background:#081f11; color:#c4f135; border:none; border-radius:8px; padding:8px 18px; font-size:13px; font-weight:700; cursor:not-allowed;' : 'background:#081f11; color:#c4f135; border:none; border-radius:8px; padding:8px 18px; font-size:13px; font-weight:700; cursor:pointer;'">
+                  {{ publication ? 'Editar' : 'Crear ficha' }}
+                </button>
+              </div>
+            }
+          </div>
+
+          @if (!organization) {
+            <div class="flex flex-col items-center py-12">
+              <div style="font-size:36px; margin-bottom:12px;">⚠️</div>
+              <p style="font-size:14px; color:#9ca3af; text-align:center;">Primero debes completar los datos de tu organización.</p>
+            </div>
+          } @else if (!editandoPub) {
+            @if (publication) {
+              @if (publication.status_code === 'rechazada' && publication.review_notes) {
+                <div style="background:rgba(239,68,68,0.06); border-bottom:1px solid rgba(239,68,68,0.15); padding:12px 24px;">
+                  <span style="font-size:12px; color:#b91c1c; font-weight:600;">Motivo de rechazo: </span>
+                  <span style="font-size:12px; color:#7f1d1d;">{{ publication.review_notes }}</span>
+                </div>
+              }
+              <div class="grid grid-cols-2 gap-x-8 gap-y-5 px-6 py-6">
+                <!-- Image -->
+                <div class="col-span-2 flex items-start gap-6">
+                  <div style="width:120px; height:90px; border-radius:10px; overflow:hidden; background:#f3f4f6; flex-shrink:0;">
+                    @if (imagenPreview) {
+                      <img [src]="imagenPreview" style="width:100%; height:100%; object-fit:cover;" alt="Imagen">
+                    } @else {
+                      <div class="flex items-center justify-center h-full" style="font-size:32px;">🏟️</div>
+                    }
+                  </div>
+                  <div>
+                    <div style="font-size:11px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:#9ca3af; margin-bottom:8px;">Imagen</div>
+                    <label style="display:inline-flex; align-items:center; gap:6px; background:#f3f4f6; border:1.5px solid #e5e7eb; border-radius:8px; padding:7px 14px; font-size:12px; font-weight:600; color:#374151; cursor:pointer;"
+                      onmouseover="this.style.borderColor='#c4f135'" onmouseout="this.style.borderColor='#e5e7eb'">
+                      {{ subiendoImagen ? 'Subiendo...' : '📷 Cambiar imagen' }}
+                      <input type="file" accept="image/*" (change)="onImagenSeleccionada($event)" style="display:none;" [disabled]="subiendoImagen">
+                    </label>
+                    <div style="font-size:11px; color:#9ca3af; margin-top:6px;">JPG o PNG, máx. 5MB</div>
+                  </div>
+                </div>
+                <div class="col-span-2">
+                  <div style="font-size:10px; font-weight:700; letter-spacing:0.15em; text-transform:uppercase; color:#9ca3af; margin-bottom:4px;">Título</div>
+                  <div style="font-size:17px; font-weight:700; color:#081f11;">{{ publication.title }}</div>
+                </div>
+                <div class="col-span-2">
+                  <div style="font-size:10px; font-weight:700; letter-spacing:0.15em; text-transform:uppercase; color:#9ca3af; margin-bottom:4px;">Descripción</div>
+                  <div style="font-size:14px; color:#374151; line-height:1.6;">{{ publication.description }}</div>
+                </div>
+                <div>
+                  <div style="font-size:10px; font-weight:700; letter-spacing:0.15em; text-transform:uppercase; color:#9ca3af; margin-bottom:4px;">Género objetivo</div>
+                  <div style="font-size:14px; color:#111827; text-transform:capitalize;">{{ publication.gender_target || '—' }}</div>
+                </div>
+                <div>
+                  <div style="font-size:10px; font-weight:700; letter-spacing:0.15em; text-transform:uppercase; color:#9ca3af; margin-bottom:4px;">Precio mensual</div>
+                  <div style="font-size:14px; color:#111827;">
+                    @if (publication.price_amount != null && publication.price_amount !== 0) {
+                      {{ publication.price_amount | clpFormat }}
+                    } @else {
+                      Gratuito
+                    }
+                  </div>
+                </div>
+                @if (publication.publication_ages?.length) {
+                  <div>
+                    <div style="font-size:10px; font-weight:700; letter-spacing:0.15em; text-transform:uppercase; color:#9ca3af; margin-bottom:6px;">Categorías de edad</div>
+                    <div class="flex flex-wrap gap-1.5">
+                      @for (a of publication.publication_ages!; track a.age_id) {
+                        <span style="background:rgba(196,241,53,0.15); color:#4d7a00; padding:3px 10px; border-radius:20px; font-size:12px; font-weight:600;">{{ a.label }}</span>
+                      }
+                    </div>
+                  </div>
+                }
+                @if (publication.publication_time_slots?.length) {
+                  <div>
+                    <div style="font-size:10px; font-weight:700; letter-spacing:0.15em; text-transform:uppercase; color:#9ca3af; margin-bottom:6px;">Horarios</div>
+                    <div class="flex flex-col gap-1">
+                      @for (ts of publication.publication_time_slots!; track $index) {
+                        <div style="font-size:13px; color:#374151;">
+                          <span style="font-weight:600;">{{ ts.weekday_label }}</span> · {{ ts.start_slot_label }} – {{ ts.end_slot_label }}
+                        </div>
+                      }
+                    </div>
+                  </div>
+                }
+                @if (publication.contact_phone || publication.contact_email) {
+                  <div>
+                    <div style="font-size:10px; font-weight:700; letter-spacing:0.15em; text-transform:uppercase; color:#9ca3af; margin-bottom:4px;">Contacto</div>
+                    @if (publication.contact_phone) { <div style="font-size:13px; color:#374151;">📞 {{ publication.contact_phone }}</div> }
+                    @if (publication.contact_email) { <div style="font-size:13px; color:#374151;">✉️ {{ publication.contact_email }}</div> }
+                  </div>
+                }
+                @if (publication.social_links?.length) {
+                  <div>
+                    <div style="font-size:10px; font-weight:700; letter-spacing:0.15em; text-transform:uppercase; color:#9ca3af; margin-bottom:6px;">Redes sociales</div>
+                    <div class="flex flex-col gap-1.5">
+                      @for (sl of publication.social_links!; track sl.code) {
+                        @if (sl.link) {
+                          <div style="font-size:13px; color:#374151;">
+                            <span style="font-weight:600;">{{ getSocialLabel(sl.code) }}: </span>
+                            <a [href]="sl.link" target="_blank" style="color:#2563eb; text-decoration:none;">{{ sl.link }}</a>
+                          </div>
+                        }
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+              <!-- Delete -->
+              <div class="px-6 pb-6">
+                @if (!confirmandoEliminar) {
+                  <button (click)="confirmarEliminar()"
+                    style="font-size:12px; color:#9ca3af; background:none; border:none; cursor:pointer;"
+                    onmouseover="this.style.color='#ef4444'" onmouseout="this.style.color='#9ca3af'">
+                    Eliminar ficha
+                  </button>
+                } @else {
+                  <div style="background:rgba(239,68,68,0.06); border:1px solid rgba(239,68,68,0.2); border-radius:10px; padding:14px 18px; display:flex; align-items:center; justify-content:space-between;">
+                    <span style="font-size:13px; color:#b91c1c;">¿Eliminar definitivamente esta ficha?</span>
+                    <div class="flex gap-2">
+                      <button (click)="cancelarEliminar()" style="background:#f3f4f6; border:none; border-radius:6px; padding:6px 14px; font-size:12px; cursor:pointer;">Cancelar</button>
+                      <button (click)="eliminarPublicacion()" [disabled]="eliminando"
+                        style="background:#ef4444; color:white; border:none; border-radius:6px; padding:6px 14px; font-size:12px; font-weight:600; cursor:pointer;">
+                        {{ eliminando ? 'Eliminando...' : 'Sí, eliminar' }}
+                      </button>
+                    </div>
+                  </div>
+                }
+              </div>
+            } @else {
+              <div class="flex flex-col items-center py-12">
+                <div style="font-size:40px; margin-bottom:12px;">📋</div>
+                <p style="font-size:14px; color:#9ca3af; text-align:center;">Aún no has creado la ficha de tu escuela.<br>Crea tu publicación para que aparezca en el portal.</p>
+              </div>
+            }
+          } @else {
+            <!-- EDIT MODE -->
+            <form [formGroup]="pubForm" class="px-6 py-6 flex flex-col gap-7">
+
+              <!-- Datos básicos -->
+              <div>
+                <h3 style="font-size:12px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:#6b7280; margin-bottom:14px; padding-bottom:8px; border-bottom:1px solid #f3f4f6;">Datos básicos</h3>
+                <div class="grid grid-cols-2 gap-x-6 gap-y-5">
+                  <div class="col-span-2">
+                    <label style="font-size:11px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:#6b7280; display:block; margin-bottom:6px;">Título de la ficha *</label>
+                    <input formControlName="title" type="text" placeholder="Ej: Escuela de Fútbol Formativo Norte"
+                      class="w-full px-4 py-3 rounded-lg text-sm focus:outline-none"
+                      style="background:#fafaf8; border:1.5px solid #e5e7eb;"
+                      onfocus="this.style.borderColor='#c4f135'" onblur="this.style.borderColor='#e5e7eb'">
+                    @if (fp['title'].invalid && fp['title'].touched) {
+                      <span style="font-size:11px; color:#ef4444;">Mínimo 5 caracteres</span>
+                    }
+                  </div>
+                  <div class="col-span-2">
+                    <label style="font-size:11px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:#6b7280; display:block; margin-bottom:6px;">Descripción *</label>
+                    <textarea formControlName="description" rows="4" placeholder="Describe tu escuela: metodología, categorías, logros..."
+                      class="w-full px-4 py-3 rounded-lg text-sm focus:outline-none resize-none"
+                      style="background:#fafaf8; border:1.5px solid #e5e7eb;"
+                      onfocus="this.style.borderColor='#c4f135'" onblur="this.style.borderColor='#e5e7eb'"></textarea>
+                    @if (fp['description'].invalid && fp['description'].touched) {
+                      <span style="font-size:11px; color:#ef4444;">Mínimo 20 caracteres</span>
+                    }
+                  </div>
+                  <div>
+                    <label style="font-size:11px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:#6b7280; display:block; margin-bottom:6px;">Género objetivo</label>
+                    <select formControlName="gender_target"
+                      class="w-full px-4 py-3 rounded-lg text-sm focus:outline-none"
+                      style="background:#fafaf8; border:1.5px solid #e5e7eb;"
+                      onfocus="this.style.borderColor='#c4f135'" onblur="this.style.borderColor='#e5e7eb'">
+                      <option value="mixto">Mixto</option>
+                      <option value="masculino">Masculino</option>
+                      <option value="femenino">Femenino</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label style="font-size:11px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:#6b7280; display:block; margin-bottom:6px;">Precio mensual (CLP)</label>
+                    <input formControlName="price_amount" type="number" min="0" placeholder="0 = gratuito"
+                      class="w-full px-4 py-3 rounded-lg text-sm focus:outline-none"
+                      style="background:#fafaf8; border:1.5px solid #e5e7eb;"
+                      onfocus="this.style.borderColor='#c4f135'" onblur="this.style.borderColor='#e5e7eb'">
+                  </div>
+                  <div>
+                    <label style="font-size:11px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:#6b7280; display:block; margin-bottom:6px;">Teléfono</label>
+                    <input formControlName="contact_phone" type="tel" placeholder="+56 9 1234 5678"
+                      class="w-full px-4 py-3 rounded-lg text-sm focus:outline-none"
+                      style="background:#fafaf8; border:1.5px solid #e5e7eb;"
+                      onfocus="this.style.borderColor='#c4f135'" onblur="this.style.borderColor='#e5e7eb'">
+                  </div>
+                  <div>
+                    <label style="font-size:11px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:#6b7280; display:block; margin-bottom:6px;">Email de contacto</label>
+                    <input formControlName="contact_email" type="email" placeholder="info@escuela.cl"
+                      class="w-full px-4 py-3 rounded-lg text-sm focus:outline-none"
+                      style="background:#fafaf8; border:1.5px solid #e5e7eb;"
+                      onfocus="this.style.borderColor='#c4f135'" onblur="this.style.borderColor='#e5e7eb'">
+                    @if (fp['contact_email'].invalid && fp['contact_email'].touched) {
+                      <span style="font-size:11px; color:#ef4444;">Email inválido</span>
+                    }
+                  </div>
+                </div>
+              </div>
+
+              <!-- Categorías de edad -->
+              <div>
+                <h3 style="font-size:12px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:#6b7280; margin-bottom:14px; padding-bottom:8px; border-bottom:1px solid #f3f4f6;">Categorías de edad</h3>
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" (click)="selectTodasEdades()"
+                    [style]="todasEdadesSeleccionadas ? 'background:#081f11; color:#c4f135; border-color:#081f11;' : 'background:white; color:#6b7280; border-color:#e5e7eb;'"
+                    style="padding:6px 14px; border-radius:20px; font-size:12px; font-weight:600; border:1.5px solid; cursor:pointer; transition:all 0.15s;">
+                    Todas
+                  </button>
+                  @for (age of edades; track age.id) {
+                    <button type="button" (click)="toggleAge(age.id)"
+                      [style]="isAgeSelected(age.id) ? 'background:#081f11; color:#c4f135; border-color:#081f11;' : 'background:white; color:#6b7280; border-color:#e5e7eb;'"
+                      style="padding:6px 14px; border-radius:20px; font-size:12px; font-weight:600; border:1.5px solid; cursor:pointer; transition:all 0.15s;">
+                      {{ age.label }}{{ age.code !== '18_plus' ? ' años' : '' }}
+                    </button>
+                  }
+                </div>
+              </div>
+
+              <!-- Horarios -->
+              <div>
+                <div class="flex items-center justify-between mb-3" style="padding-bottom:8px; border-bottom:1px solid #f3f4f6;">
+                  <h3 style="font-size:12px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:#6b7280;">Horarios de entrenamiento</h3>
+                  <button type="button" (click)="addScheduleSlot()"
+                    style="background:#c4f135; color:#081f11; border:none; border-radius:6px; padding:5px 12px; font-size:12px; font-weight:700; cursor:pointer;">
+                    + Agregar
+                  </button>
+                </div>
+                @if (schedule.length === 0) {
+                  <p style="font-size:13px; color:#9ca3af;">Sin horarios definidos. Haz clic en "+ Agregar" para añadir.</p>
+                }
+                @for (slot of schedule; track $index; let i = $index) {
+                  <div class="mb-2">
+                    <div class="flex items-center gap-3"
+                      [style]="(isDuplicateSlot(i) || isSlotIncomplete(i)) ? 'background:rgba(239,68,68,0.04); border:1.5px solid rgba(239,68,68,0.25); border-radius:10px; padding:8px;' : ''">
+                      <select [value]="slot.weekday_id || ''" (change)="setWeekday(i, getWeekdayValue($event))"
+                        class="px-3 py-2 rounded-lg text-sm focus:outline-none flex-1"
+                        style="background:#fafaf8; border:1.5px solid #e5e7eb;"
+                        onfocus="this.style.borderColor='#c4f135'" onblur="this.style.borderColor='#e5e7eb'">
+                        <option value="">Día</option>
+                        @for (wd of weekdays; track wd.id) {
+                          <option [value]="wd.id" [selected]="slot.weekday_id === wd.id">{{ wd.label }}</option>
+                        }
+                      </select>
+                      <select [value]="slot.start_slot_label" (change)="setStartSlot(i, getSelectValue($event))"
+                        class="px-3 py-2 rounded-lg text-sm focus:outline-none flex-1"
+                        style="background:#fafaf8; border:1.5px solid #e5e7eb;"
+                        onfocus="this.style.borderColor='#c4f135'" onblur="this.style.borderColor='#e5e7eb'">
+                        <option value="">Inicio</option>
+                        @for (ts of timeSlots; track ts.id) {
+                          <option [value]="ts.slot_label" [selected]="slot.start_slot_label === ts.slot_label">{{ ts.slot_label }}</option>
+                        }
+                      </select>
+                      <span style="font-size:13px; color:#9ca3af; flex-shrink:0;">—</span>
+                      <select [value]="slot.end_slot_label" (change)="setEndSlot(i, getSelectValue($event))"
+                        class="px-3 py-2 rounded-lg text-sm focus:outline-none flex-1"
+                        [disabled]="!slot.start_slot_label"
+                        [style.opacity]="!slot.start_slot_label ? '0.4' : '1'"
+                        style="background:#fafaf8; border:1.5px solid #e5e7eb;"
+                        onfocus="this.style.borderColor='#c4f135'" onblur="this.style.borderColor='#e5e7eb'">
+                        <option value="">{{ slot.start_slot_label ? 'Fin' : 'Elige inicio primero' }}</option>
+                        @for (ts of getAvailableEndSlots(i); track ts.id) {
+                          <option [value]="ts.slot_label" [selected]="slot.end_slot_label === ts.slot_label">{{ ts.slot_label }}</option>
+                        }
+                      </select>
+                      <button type="button" (click)="removeScheduleSlot(i)"
+                        style="color:#9ca3af; background:none; border:none; font-size:18px; cursor:pointer; line-height:1; flex-shrink:0;"
+                        onmouseover="this.style.color='#ef4444'" onmouseout="this.style.color='#9ca3af'">✕</button>
+                    </div>
+                    @if (isDuplicateSlot(i)) {
+                      <p style="font-size:11px; color:#ef4444; margin-top:4px; padding-left:2px;">⚠ Horario duplicado para este día</p>
+                    } @else if (isSlotIncomplete(i)) {
+                      <p style="font-size:11px; color:#ef4444; margin-top:4px; padding-left:2px;">⚠ Completa día, hora inicio y hora término</p>
+                    }
+                  </div>
+                }
+              </div>
+
+              <!-- Redes sociales -->
+              <div>
+                <h3 style="font-size:12px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:#6b7280; margin-bottom:14px; padding-bottom:8px; border-bottom:1px solid #f3f4f6;">Redes sociales y contacto digital</h3>
+                <div class="grid grid-cols-2 gap-x-6 gap-y-4">
+                  @for (code of ['instagram','facebook','whatsapp','website']; track code) {
+                    <div>
+                      <label style="font-size:11px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:#6b7280; display:block; margin-bottom:6px;">{{ getSocialLabel(code) }} <span style="font-weight:400; opacity:0.6;">(opcional)</span></label>
+                      <input type="text" [value]="getSocialLink(code)" [placeholder]="getSocialPlaceholder(code)"
+                        (input)="setSocialLink(code, getSelectValue($event))"
+                        class="w-full px-4 py-3 rounded-lg text-sm focus:outline-none"
+                        style="background:#fafaf8; border:1.5px solid #e5e7eb;"
+                        onfocus="this.style.borderColor='#c4f135'" onblur="this.style.borderColor='#e5e7eb'">
+                    </div>
+                  }
+                </div>
+              </div>
+
+              <!-- Actions -->
+              <div class="flex gap-3 justify-end pt-2" style="border-top:1px solid #f3f4f6;">
+                <button type="button" (click)="cancelarPub()"
+                  style="background:transparent; border:1.5px solid #e5e7eb; color:#6b7280; border-radius:8px; padding:10px 20px; font-size:13px; cursor:pointer;">
+                  Cancelar
+                </button>
+                <button type="button" (click)="guardarPub()" [disabled]="savingPub"
+                  style="background:#081f11; color:#c4f135; border:none; border-radius:8px; padding:10px 28px; font-size:13px; font-weight:700; cursor:pointer; letter-spacing:0.02em;">
+                  {{ savingPub ? 'Guardando...' : (publication ? 'Actualizar ficha' : 'Crear ficha') }}
+                </button>
+              </div>
+
+            </form>
+          }
+        </div>
+      }
+
+      <!-- ═══════════ TAB: MÉTRICAS ═══════════ -->
+      @if (activeTab === 'metrics') {
+
+        <!-- Header -->
+        <div class="flex items-end justify-between mb-6 flex-wrap gap-4">
+          <div>
+            <h2 style="font-family:'Bebas Neue',sans-serif; font-size:28px; color:#081f11; letter-spacing:0.04em; line-height:1;">Dashboard de visibilidad</h2>
+          </div>
+
+          <!-- Range toggle -->
+          <div class="inline-flex gap-1" style="background:#e8e8e4; border-radius:10px; padding:3px;">
+            @for (d of [7, 30, 90]; track d) {
+              <button type="button" (click)="setRange($any(d))"
+                [style]="rangeDays === d ? 'background:#081f11; color:#c4f135; border:none; border-radius:7px; padding:7px 16px; font-size:12px; font-weight:700; cursor:pointer;' : 'background:transparent; color:#6b7280; border:none; border-radius:7px; padding:7px 16px; font-size:12px; font-weight:600; cursor:pointer;'">
+                {{ d }}d
+              </button>
+            }
+          </div>
+        </div>
+
+        <!-- Stats cards -->
+        @if (stats) {
+          <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 mb-6">
+            <div style="background:white; border-radius:12px; border:1px solid #e5e7eb; padding:16px 20px; cursor:pointer; transition:border-color 0.15s;" (click)="verDetalle('vistas')"
+              onmouseover="this.style.borderColor='#c4f135'" onmouseout="this.style.borderColor='#e5e7eb'">
+              <div style="font-size:28px; font-weight:800; color:#081f11; font-family:'Bebas Neue',sans-serif; line-height:1;">{{ stats.vistas }}</div>
+              <div style="font-size:11px; color:#9ca3af; margin-top:4px;">Vistas totales</div>
+              <div style="font-size:10px; color:#4d7a00; margin-top:6px; font-weight:600;">{{ mostrandoDetalle === 'vistas' ? 'Ocultar ▲' : 'Ver detalle ▼' }}</div>
+            </div>
+            <div style="background:white; border-radius:12px; border:1px solid #e5e7eb; padding:16px 20px;">
+              <div style="font-size:28px; font-weight:800; color:#081f11; font-family:'Bebas Neue',sans-serif; line-height:1;">{{ stats.vistas30 }}</div>
+              <div style="font-size:11px; color:#9ca3af; margin-top:4px;">Vistas 30 días</div>
+            </div>
+            <div style="background:white; border-radius:12px; border:1px solid #e5e7eb; padding:16px 20px; cursor:pointer; transition:border-color 0.15s;" (click)="verDetalle('contactos')"
+              onmouseover="this.style.borderColor='#c4f135'" onmouseout="this.style.borderColor='#e5e7eb'">
+              <div style="font-size:28px; font-weight:800; color:#081f11; font-family:'Bebas Neue',sans-serif; line-height:1;">{{ stats.contactos }}</div>
+              <div style="font-size:11px; color:#9ca3af; margin-top:4px;">Contactos totales</div>
+              <div style="font-size:10px; color:#4d7a00; margin-top:6px; font-weight:600;">{{ mostrandoDetalle === 'contactos' ? 'Ocultar ▲' : 'Ver detalle ▼' }}</div>
+            </div>
+            <div style="background:white; border-radius:12px; border:1px solid #e5e7eb; padding:16px 20px;">
+              <div style="font-size:28px; font-weight:800; color:#081f11; font-family:'Bebas Neue',sans-serif; line-height:1;">{{ stats.contactos30 }}</div>
+              <div style="font-size:11px; color:#9ca3af; margin-top:4px;">Contactos 30 días</div>
+            </div>
+            <div style="background:white; border-radius:12px; border:1px solid #e5e7eb; padding:16px 20px; cursor:pointer; transition:border-color 0.15s;" (click)="verDetalle('redes')"
+              onmouseover="this.style.borderColor='#c4f135'" onmouseout="this.style.borderColor='#e5e7eb'">
+              <div style="font-size:28px; font-weight:800; color:#081f11; font-family:'Bebas Neue',sans-serif; line-height:1;">{{ stats.redes }}</div>
+              <div style="font-size:11px; color:#9ca3af; margin-top:4px;">Clics redes</div>
+              <div style="font-size:10px; color:#4d7a00; margin-top:6px; font-weight:600;">{{ mostrandoDetalle === 'redes' ? 'Ocultar ▲' : 'Ver detalle ▼' }}</div>
+            </div>
+            <div style="background:white; border-radius:12px; border:1px solid #e5e7eb; padding:16px 20px;">
+              <div style="font-size:28px; font-weight:800; color:#081f11; font-family:'Bebas Neue',sans-serif; line-height:1;">{{ stats.redes30 }}</div>
+              <div style="font-size:11px; color:#9ca3af; margin-top:4px;">Clics 30 días</div>
+            </div>
+          </div>
+        } @else {
+          <div class="flex items-center justify-center py-10" style="background:white; border-radius:12px; border:1px solid #e5e7eb; margin-bottom:24px;">
+            <p style="font-size:13px; color:#9ca3af;">Cargando estadísticas...</p>
+          </div>
+        }
+
+        <!-- Paginated detail -->
+        @if (mostrandoDetalle) {
+          <div style="background:white; border-radius:16px; border:1px solid #e5e7eb; padding:22px 24px;" class=" mb-6">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 style="font-family:'Bebas Neue',sans-serif; font-size:18px; color:#081f11; letter-spacing:0.04em; line-height:1;">
+                  Detalle de
+                  @if (mostrandoDetalle === 'vistas') { visualizaciones }
+                  @else if (mostrandoDetalle === 'contactos') { contactos }
+                  @else { clics en redes }
+                </h3>
+                <p style="font-size:11px; color:#9ca3af; margin-top:3px;">
+                  @if (statsDetalle[mostrandoDetalle]) {
+                    Total: {{ statsDetalle[mostrandoDetalle]!.total }} registros · Página {{ pagesDetalle[mostrandoDetalle] }} de {{ totalPagesDetalle(mostrandoDetalle) }}
+                  }
+                </p>
+              </div>
+              <button (click)="verDetalle(mostrandoDetalle)"
+                style="background:none; border:none; font-size:12px; color:#9ca3af; cursor:pointer;"
+                onmouseover="this.style.color='#081f11'" onmouseout="this.style.color='#9ca3af'">Cerrar ✕</button>
+            </div>
+
+            @if (mostrandoDetalle === 'redes' && getRedesBreakdownEntries().length) {
+              <div class="flex flex-wrap gap-2 mb-4">
+                @for (item of getRedesBreakdownEntries(); track item.code) {
+                  <span style="background:#081f11; color:#c4f135; font-size:11px; font-weight:700; padding:4px 10px; border-radius:999px;">
+                    {{ getSocialLabel(item.code) }} · {{ item.total }}
+                  </span>
+                }
+              </div>
+            }
+
+            @if (cargandoDetalle) {
+              <p style="font-size:13px; color:#9ca3af; padding:30px 0; text-align:center;">Cargando...</p>
+            } @else if (statsDetalle[mostrandoDetalle]?.data?.length) {
+              <div>
+                @for (row of statsDetalle[mostrandoDetalle]!.data; track $index) {
+                  <div class="flex items-center justify-between py-2.5" style="border-bottom:1px solid #f3f4f6; font-size:13px; color:#374151;">
+                    <span style="font-family:monospace; font-size:12px; color:#6b7280;">{{ row['created_at'] | date:'dd MMM yyyy · HH:mm' }}</span>
+                    <div class="flex items-center gap-2">
+                      @if (row['method']) {
+                        <span style="font-size:11px; background:#f3f4f6; border-radius:4px; padding:3px 10px; font-weight:600; color:#374151;">{{ row['method'] }}</span>
+                      }
+                      @if (row['code']) {
+                        <span style="font-size:11px; background:#081f11; color:#c4f135; border-radius:4px; padding:3px 10px; font-weight:700;">{{ getSocialLabel(row['code']) }}</span>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+
+              @if (totalPagesDetalle(mostrandoDetalle) > 1) {
+                <div class="mt-5 flex justify-center">
+                  <app-pagination
+                    [currentPage]="pagesDetalle[mostrandoDetalle]"
+                    [totalPages]="totalPagesDetalle(mostrandoDetalle)"
+                    (pageChange)="cambiarPaginaDetalle($event)">
+                  </app-pagination>
+                </div>
+              }
+            } @else {
+              <div class="flex flex-col items-center py-8">
+                <div style="font-size:28px; margin-bottom:8px; opacity:0.3;">📭</div>
+                <p style="font-size:13px; color:#9ca3af;">Sin datos disponibles.</p>
+              </div>
+            }
+          </div>
+        }
+
+        <!-- Charts row -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
+
+          <!-- Line chart -->
+          <div class="lg:col-span-2" style="background:white; border-radius:16px; border:1px solid #e5e7eb; padding:22px 24px;">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 style="font-family:'Bebas Neue',sans-serif; font-size:18px; color:#081f11; letter-spacing:0.04em; line-height:1;">Evolución · últimos {{ rangeDays }} días</h3>
+                <p style="font-size:11px; color:#9ca3af; margin-top:3px;">Vistas, contactos y clics en redes por día.</p>
+              </div>
+              @if (cargandoTimeseries) {
+                <span style="font-size:11px; color:#9ca3af;">Cargando...</span>
+              }
+            </div>
+            <div style="position:relative; height:280px;">
+              <canvas #lineCanvas></canvas>
+            </div>
+          </div>
+
+          <!-- Pie chart — redes sociales -->
+          <div style="background:white; border-radius:16px; border:1px solid #e5e7eb; padding:22px 24px;">
+            <h3 style="font-family:'Bebas Neue',sans-serif; font-size:18px; color:#081f11; letter-spacing:0.04em; line-height:1;">Clics por red</h3>
+            <p style="font-size:11px; color:#9ca3af; margin-top:3px; margin-bottom:14px;">Distribución total por red social.</p>
+            @if (getRedesBreakdownEntries().length) {
+              <div style="position:relative; height:230px;">
+                <canvas #pieCanvas></canvas>
+              </div>
+            } @else {
+              <div class="flex flex-col items-center justify-center" style="height:230px;">
+                <div style="font-size:32px; margin-bottom:8px; opacity:0.3;">📊</div>
+                <p style="font-size:12px; color:#9ca3af; text-align:center;">Sin clics registrados aún.</p>
+              </div>
+            }
+          </div>
+        </div>
+
+      }
+
+    </div>
+  }
+
+  <!-- ═══════════ MODAL: Confirmar guardado (aviso revisión 24h) ═══════════ -->
+  @if (confirmGuardarAbierto) {
+    <div style="position:fixed; inset:0; z-index:60; display:flex; align-items:center; justify-content:center; padding:24px; background:rgba(8,31,17,0.55);"
+         (click)="cancelarGuardar()">
+      <div style="background:#fafaf8; border-radius:18px; max-width:520px; width:100%; box-shadow:0 24px 60px rgba(8,31,17,0.35); overflow:hidden;"
+           (click)="$event.stopPropagation()">
+        <div style="background:#081f11; color:#c4f135; padding:20px 28px;">
+          <h3 style="font-family:'Bebas Neue',sans-serif; font-size:26px; letter-spacing:0.04em; line-height:1; margin:0;">
+            {{ isEditingExistingPub ? 'Volver a revisión' : 'Publicar ficha' }}
+          </h3>
+        </div>
+        <div style="padding:24px 28px;">
+          @if (isEditingExistingPub) {
+            <p style="font-size:14px; line-height:1.55; color:#374151; margin:0 0 12px;">
+              Al guardar los cambios, tu publicación <strong style="color:#081f11;">volverá al estado "En revisión"</strong> y dejará de ser visible al público hasta que el equipo la apruebe nuevamente.
+            </p>
+          } @else {
+            <p style="font-size:14px; line-height:1.55; color:#374151; margin:0 0 12px;">
+              Tu publicación quedará en <strong style="color:#081f11;">"En revisión"</strong> y no será visible al público hasta que el equipo la apruebe. Esto evita sorpresas: tu ficha aparecerá una vez validada.
+            </p>
+          }
+          <div style="background:#fde68a; border-left:4px solid #b45309; padding:10px 14px; border-radius:6px; margin-top:14px;">
+            <p style="font-size:13px; color:#78350f; margin:0; line-height:1.5;">
+              <strong>Tiempo estimado de revisión:</strong> aproximadamente 24 horas.
+            </p>
+          </div>
+        </div>
+        <div style="display:flex; gap:10px; justify-content:flex-end; padding:16px 28px 22px; border-top:1px solid #f3f4f6;">
+          <button type="button" (click)="cancelarGuardar()"
+            style="background:transparent; border:1.5px solid #e5e7eb; color:#6b7280; border-radius:8px; padding:10px 20px; font-size:13px; cursor:pointer;">
+            Cancelar
+          </button>
+          <button type="button" (click)="confirmarGuardar()"
+            style="background:#081f11; color:#c4f135; border:none; border-radius:8px; padding:10px 24px; font-size:13px; font-weight:700; cursor:pointer; letter-spacing:0.02em;">
+            {{ isEditingExistingPub ? 'Guardar y enviar a revisión' : 'Publicar' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+</div>
