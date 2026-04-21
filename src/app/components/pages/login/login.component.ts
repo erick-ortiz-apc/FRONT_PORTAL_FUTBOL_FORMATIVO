@@ -29,7 +29,12 @@ export class LoginComponent implements AfterViewInit {
   ngAfterViewInit() {
     google.accounts.id.initialize({
       client_id: environment.googleClientId,
+      use_fedcm_for_prompt: true,
+      itp_support: true,
       callback: (response: { credential: string }) => {
+        // Cerrar iframe/prompt de GSI antes de navegar — evita postMessage huérfanos
+        // que disparan el warning COOP y bloquean la navegación Angular.
+        google.accounts.id.cancel();
         this.http
           .post<LoginResponse>(`${environment.API_URL}/auth/google`, { idToken: response.credential })
           .pipe(

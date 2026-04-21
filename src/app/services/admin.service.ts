@@ -10,6 +10,11 @@ export interface DashboardData {
   by_status: Record<PublicationStatusCode, number>;
   publishers_total: number;
   organizations_total: number;
+  organizations_by_type: {
+    escuelas: number;
+    academias: number;
+    clubes: number;
+  };
   top_regions: { region: string; total: number }[];
   activity_7d: { new: number; approved: number; rejected: number };
 }

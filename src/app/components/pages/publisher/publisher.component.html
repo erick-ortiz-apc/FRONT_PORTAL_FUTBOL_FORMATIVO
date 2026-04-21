@@ -3,14 +3,16 @@
   <!-- Header -->
   <header style="background:#081f11; border-bottom:2px solid #c4f135;">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
+      <a routerLink="/" class="flex items-center gap-2.5 shrink-0">
+        <div class="w-8 h-8 rounded-md flex items-center justify-center text-lg"
+             style="background:rgba(196,241,53,0.1); border:1px solid rgba(196,241,53,0.25);">⚽</div>
+        <div class="flex flex-col leading-none">
+          <span style="color:#c4f135; font-size:13px; font-weight:700; letter-spacing:0.22em; text-transform:uppercase;">Fútbol</span>
+          <span style="color:rgba(255,255,255,0.35); font-size:10px; font-weight:500; letter-spacing:0.2em; text-transform:uppercase;">Formativo</span>
+        </div>
+      </a>
       <div class="flex items-center gap-3">
-        <div style="width:36px; height:36px; background:#c4f135; border-radius:8px; display:flex; align-items:center; justify-content:center;">
-          <span style="font-size:18px;">⚽</span>
-        </div>
-        <div>
-          <div style="font-family:'Bebas Neue',sans-serif; font-size:18px; color:white; letter-spacing:0.05em;">Portal Fútbol Formativo</div>
-          <div style="font-size:11px; color:rgba(255,255,255,0.45);">Panel del publicador</div>
-        </div>
+        <div style="font-family:'Bebas Neue',sans-serif; font-size:18px; color:white; letter-spacing:0.05em;">Panel del Publicador</div>
       </div>
       <div class="flex items-center gap-3">
         @if (!editandoPerfil) {
@@ -32,13 +34,13 @@
           style="font-size:12px; color:rgba(255,255,255,0.45); background:none; border:1px solid rgba(255,255,255,0.12); border-radius:6px; padding:5px 12px; cursor:pointer;"
           onmouseover="this.style.color='#c4f135'; this.style.borderColor='#c4f135'"
           onmouseout="this.style.color='rgba(255,255,255,0.45)'; this.style.borderColor='rgba(255,255,255,0.12)'">
-          Volver
+          Volver al Portal
         </button>
         <button (click)="logout()"
           style="font-size:12px; color:rgba(255,255,255,0.45); background:none; border:1px solid rgba(255,255,255,0.12); border-radius:6px; padding:5px 12px; cursor:pointer;"
           onmouseover="this.style.color='#c4f135'; this.style.borderColor='#c4f135'"
           onmouseout="this.style.color='rgba(255,255,255,0.45)'; this.style.borderColor='rgba(255,255,255,0.12)'">
-          Salir
+          Cerrar Sesión
         </button>
       </div>
     </div>
@@ -75,25 +77,29 @@
         <button (click)="setTab('org')"
           class="flex-1 flex items-center justify-center gap-2 py-3 rounded-lg transition-all cursor-pointer"
           [style]="activeTab === 'org' ? 'background:#081f11; color:white;' : 'background:transparent; color:#6b7280;'">
-          <span [style]="activeTab === 'org' ? 'background:#c4f135; color:#081f11; width:20px; height:20px; border-radius:50%; font-size:11px; font-weight:800; display:inline-flex; align-items:center; justify-content:center;' : 'background:#d1d5db; color:#6b7280; width:20px; height:20px; border-radius:50%; font-size:11px; font-weight:800; display:inline-flex; align-items:center; justify-content:center;'">1</span>
+          <!-- <span [style]="activeTab === 'org' ? 'background:#c4f135; color:#081f11; width:20px; height:20px; border-radius:50%; font-size:11px; font-weight:800; display:inline-flex; align-items:center; justify-content:center;' : 'background:#d1d5db; color:#6b7280; width:20px; height:20px; border-radius:50%; font-size:11px; font-weight:800; display:inline-flex; align-items:center; justify-content:center;'">1</span> -->
           <span style="font-size:13px; font-weight:600;">Organización</span>
         </button>
         <button (click)="setTab('venue')"
           class="flex-1 flex items-center justify-center gap-2 py-3 rounded-lg transition-all cursor-pointer"
           [style]="activeTab === 'venue' ? 'background:#081f11; color:white;' : 'background:transparent; color:#6b7280;'">
-          <span [style]="activeTab === 'venue' ? 'background:#c4f135; color:#081f11; width:20px; height:20px; border-radius:50%; font-size:11px; font-weight:800; display:inline-flex; align-items:center; justify-content:center;' : 'background:#d1d5db; color:#6b7280; width:20px; height:20px; border-radius:50%; font-size:11px; font-weight:800; display:inline-flex; align-items:center; justify-content:center;'">2</span>
+          <!-- <span [style]="activeTab === 'venue' ? 'background:#c4f135; color:#081f11; width:20px; height:20px; border-radius:50%; font-size:11px; font-weight:800; display:inline-flex; align-items:center; justify-content:center;' : 'background:#d1d5db; color:#6b7280; width:20px; height:20px; border-radius:50%; font-size:11px; font-weight:800; display:inline-flex; align-items:center; justify-content:center;'">2</span> -->
           <span style="font-size:13px; font-weight:600;">Sede</span>
         </button>
         <button (click)="setTab('pub')"
-          class="flex-1 flex items-center justify-center gap-2 py-3 rounded-lg transition-all cursor-pointer"
-          [style]="activeTab === 'pub' ? 'background:#081f11; color:white;' : 'background:transparent; color:#6b7280;'">
-          <span [style]="activeTab === 'pub' ? 'background:#c4f135; color:#081f11; width:20px; height:20px; border-radius:50%; font-size:11px; font-weight:800; display:inline-flex; align-items:center; justify-content:center;' : 'background:#d1d5db; color:#6b7280; width:20px; height:20px; border-radius:50%; font-size:11px; font-weight:800; display:inline-flex; align-items:center; justify-content:center;'">3</span>
+          [disabled]="pubTabBloqueada"
+          [title]="pubTabTooltip"
+          class="flex-1 flex items-center justify-center gap-2 py-3 rounded-lg transition-all"
+          [style]="pubTabBloqueada ? 'background:transparent; color:#9ca3af; opacity:0.55; cursor:not-allowed;' : (activeTab === 'pub' ? 'background:#081f11; color:white; cursor:pointer;' : 'background:transparent; color:#6b7280; cursor:pointer;')">
+          @if (pubTabBloqueada) { <span style="font-size:12px;">🔒</span> }
           <span style="font-size:13px; font-weight:600;">Publicación</span>
         </button>
         <button (click)="setTab('metrics')"
-          class="flex-1 flex items-center justify-center gap-2 py-3 rounded-lg transition-all cursor-pointer"
-          [style]="activeTab === 'metrics' ? 'background:#081f11; color:white;' : 'background:transparent; color:#6b7280;'">
-          <span [style]="activeTab === 'metrics' ? 'background:#c4f135; color:#081f11; width:20px; height:20px; border-radius:50%; font-size:11px; font-weight:800; display:inline-flex; align-items:center; justify-content:center;' : 'background:#d1d5db; color:#6b7280; width:20px; height:20px; border-radius:50%; font-size:11px; font-weight:800; display:inline-flex; align-items:center; justify-content:center;'">4</span>
+          [disabled]="metricsTabBloqueada"
+          [title]="metricsTabBloqueada ? 'Crea primero tu publicación' : ''"
+          class="flex-1 flex items-center justify-center gap-2 py-3 rounded-lg transition-all"
+          [style]="metricsTabBloqueada ? 'background:transparent; color:#9ca3af; opacity:0.55; cursor:not-allowed;' : (activeTab === 'metrics' ? 'background:#081f11; color:white; cursor:pointer;' : 'background:transparent; color:#6b7280; cursor:pointer;')">
+          @if (metricsTabBloqueada) { <span style="font-size:12px;">🔒</span> }
           <span style="font-size:13px; font-weight:600;">Métricas</span>
         </button>
       </div>
@@ -891,6 +897,44 @@
           <button type="button" (click)="confirmarGuardar()"
             style="background:#081f11; color:#c4f135; border:none; border-radius:8px; padding:10px 24px; font-size:13px; font-weight:700; cursor:pointer; letter-spacing:0.02em;">
             {{ isEditingExistingPub ? 'Guardar y enviar a revisión' : 'Publicar' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ═══════════ MODAL: Confirmar edición de sede (aviso revisión) ═══════════ -->
+  @if (confirmVenueAbierto) {
+    <div style="position:fixed; inset:0; z-index:60; display:flex; align-items:center; justify-content:center; padding:24px; background:rgba(8,31,17,0.55);"
+         (click)="cancelarGuardarVenue()">
+      <div style="background:#fafaf8; border-radius:18px; max-width:520px; width:100%; box-shadow:0 24px 60px rgba(8,31,17,0.35); overflow:hidden;"
+           (click)="$event.stopPropagation()">
+        <div style="background:#081f11; color:#c4f135; padding:20px 28px;">
+          <h3 style="font-family:'Bebas Neue',sans-serif; font-size:26px; letter-spacing:0.04em; line-height:1; margin:0;">
+            Actualizar sede
+          </h3>
+        </div>
+        <div style="padding:24px 28px;">
+          <p style="font-size:14px; line-height:1.55; color:#374151; margin:0 0 12px;">
+            Al modificar los datos de tu sede, tu publicación <strong style="color:#081f11;">volverá al estado "En revisión"</strong> y dejará de ser visible al público hasta que el equipo la apruebe nuevamente.
+          </p>
+          <p style="font-size:13px; line-height:1.55; color:#6b7280; margin:0;">
+            La información de la sede (dirección, región, comuna) se muestra en tu ficha pública, por eso necesita ser validada otra vez.
+          </p>
+          <div style="background:#fde68a; border-left:4px solid #b45309; padding:10px 14px; border-radius:6px; margin-top:14px;">
+            <p style="font-size:13px; color:#78350f; margin:0; line-height:1.5;">
+              <strong>Tiempo estimado de revisión:</strong> aproximadamente 24 horas.
+            </p>
+          </div>
+        </div>
+        <div style="display:flex; gap:10px; justify-content:flex-end; padding:16px 28px 22px; border-top:1px solid #f3f4f6;">
+          <button type="button" (click)="cancelarGuardarVenue()"
+            style="background:transparent; border:1.5px solid #e5e7eb; color:#6b7280; border-radius:8px; padding:10px 20px; font-size:13px; cursor:pointer;">
+            Cancelar
+          </button>
+          <button type="button" (click)="confirmarGuardarVenue()"
+            style="background:#081f11; color:#c4f135; border:none; border-radius:8px; padding:10px 24px; font-size:13px; font-weight:700; cursor:pointer; letter-spacing:0.02em;">
+            Guardar y enviar a revisión
           </button>
         </div>
       </div>

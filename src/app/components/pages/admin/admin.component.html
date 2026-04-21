@@ -3,14 +3,16 @@
   <!-- Header -->
   <header style="background:#081f11; border-bottom:2px solid #c4f135;">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
+      <a routerLink="/" class="flex items-center gap-2.5 shrink-0">
+        <div class="w-8 h-8 rounded-md flex items-center justify-center text-lg"
+             style="background:rgba(196,241,53,0.1); border:1px solid rgba(196,241,53,0.25);">⚽</div>
+        <div class="flex flex-col leading-none">
+          <span style="color:#c4f135; font-size:13px; font-weight:700; letter-spacing:0.22em; text-transform:uppercase;">Fútbol</span>
+          <span style="color:rgba(255,255,255,0.35); font-size:10px; font-weight:500; letter-spacing:0.2em; text-transform:uppercase;">Formativo</span>
+        </div>
+      </a>
       <div class="flex items-center gap-3">
-        <div style="width:36px; height:36px; background:#c4f135; border-radius:8px; display:flex; align-items:center; justify-content:center;">
-          <span style="font-size:18px;">⚽</span>
-        </div>
-        <div>
-          <div style="font-family:'Bebas Neue',sans-serif; font-size:18px; color:white; letter-spacing:0.05em;">Portal Fútbol Formativo</div>
-          <div style="font-size:11px; color:rgba(255,255,255,0.45); letter-spacing:0.12em; text-transform:uppercase;">Panel de Moderación</div>
-        </div>
+        <div style="font-family:'Bebas Neue',sans-serif; font-size:18px; color:white; letter-spacing:0.05em;">Panel del Administrador</div>
       </div>
       <div class="flex items-center gap-3">
         @if (adminUser) {
@@ -24,11 +26,17 @@
             </div>
           </div>
         }
+        <button (click)="return()"
+          style="font-size:12px; color:rgba(255,255,255,0.45); background:none; border:1px solid rgba(255,255,255,0.12); border-radius:6px; padding:5px 12px; cursor:pointer;"
+          onmouseover="this.style.color='#c4f135'; this.style.borderColor='#c4f135'"
+          onmouseout="this.style.color='rgba(255,255,255,0.45)'; this.style.borderColor='rgba(255,255,255,0.12)'">
+          Volver al Portal
+        </button>
         <button (click)="logout()"
           style="font-size:12px; color:rgba(255,255,255,0.55); background:none; border:1px solid rgba(255,255,255,0.12); border-radius:6px; padding:5px 12px; cursor:pointer;"
           onmouseover="this.style.color='#c4f135'; this.style.borderColor='#c4f135'"
           onmouseout="this.style.color='rgba(255,255,255,0.55)'; this.style.borderColor='rgba(255,255,255,0.12)'">
-          Salir
+          Cerrar Sesión
         </button>
       </div>
     </div>
@@ -101,7 +109,7 @@
         <h2 style="font-family:'Bebas Neue',sans-serif; font-size:22px; color:#081f11; letter-spacing:0.04em; margin-bottom:14px;">
           Comunidad
         </h2>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-10">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-10">
           <div style="background:#081f11; color:white; border-radius:12px; padding:22px; display:flex; align-items:center; justify-content:space-between;">
             <div>
               <div style="font-size:11px; color:#c4f135; letter-spacing:0.2em; text-transform:uppercase; font-weight:700; margin-bottom:6px;">Publicadores</div>
@@ -109,12 +117,26 @@
             </div>
             <div style="font-size:32px; opacity:0.6;">👤</div>
           </div>
-          <div style="background:#081f11; color:white; border-radius:12px; padding:22px; display:flex; align-items:center; justify-content:space-between;">
+          <div style="background:white; border:1px solid #e8e8e4; border-radius:12px; padding:22px; display:flex; align-items:center; justify-content:space-between;">
             <div>
-              <div style="font-size:11px; color:#c4f135; letter-spacing:0.2em; text-transform:uppercase; font-weight:700; margin-bottom:6px;">Escuelas / Academias</div>
-              <div style="font-family:'Bebas Neue',sans-serif; font-size:48px; line-height:1;">{{ dashboard.organizations_total }}</div>
+              <div style="font-size:11px; color:#6b7280; letter-spacing:0.2em; text-transform:uppercase; font-weight:700; margin-bottom:6px;">Escuelas</div>
+              <div style="font-family:'Bebas Neue',sans-serif; font-size:48px; color:#081f11; line-height:1;">{{ dashboard.organizations_by_type.escuelas || 0 }}</div>
             </div>
-            <div style="font-size:32px; opacity:0.6;">🏟️</div>
+            <div style="font-size:32px; opacity:0.5;">🏫</div>
+          </div>
+          <div style="background:white; border:1px solid #e8e8e4; border-radius:12px; padding:22px; display:flex; align-items:center; justify-content:space-between;">
+            <div>
+              <div style="font-size:11px; color:#6b7280; letter-spacing:0.2em; text-transform:uppercase; font-weight:700; margin-bottom:6px;">Academias</div>
+              <div style="font-family:'Bebas Neue',sans-serif; font-size:48px; color:#081f11; line-height:1;">{{ dashboard.organizations_by_type.academias || 0 }}</div>
+            </div>
+            <div style="font-size:32px; opacity:0.5;">⚽</div>
+          </div>
+          <div style="background:white; border:1px solid #e8e8e4; border-radius:12px; padding:22px; display:flex; align-items:center; justify-content:space-between;">
+            <div>
+              <div style="font-size:11px; color:#6b7280; letter-spacing:0.2em; text-transform:uppercase; font-weight:700; margin-bottom:6px;">Clubes</div>
+              <div style="font-family:'Bebas Neue',sans-serif; font-size:48px; color:#081f11; line-height:1;">{{ dashboard.organizations_by_type.clubes || 0 }}</div>
+            </div>
+            <div style="font-size:32px; opacity:0.5;">🏆</div>
           </div>
         </div>
 

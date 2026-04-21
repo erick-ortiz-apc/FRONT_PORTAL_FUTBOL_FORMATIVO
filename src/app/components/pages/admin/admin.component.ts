@@ -1,19 +1,21 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '../../../services/auth.service';
 import { AdminService, DashboardData, PublicationStatusCode } from '../../../services/admin.service';
 import { PaginationComponent } from '../../shared/pagination/pagination.component';
 import { ClpFormatPipe } from '../../../pipes/clp-format-pipe';
 import { Admin, Publication } from '../../../interfaces/auth.interface';
 
+declare const google: any;
+
 type Tab = 'dashboard' | 'pendientes' | 'aprobadas' | 'rechazadas';
 
 @Component({
   selector: 'app-admin',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, PaginationComponent, ClpFormatPipe],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, PaginationComponent, ClpFormatPipe],
   templateUrl: './admin.component.html',
 })
 export class AdminComponent implements OnInit {
@@ -60,11 +62,15 @@ export class AdminComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    // Cerrar iframe/prompt de GSI por si quedó vivo desde /login.
+    // Sin esto, el iframe dispara postMessage huérfanos que rompen change detection.
+    try { google?.accounts?.id?.cancel(); } catch { /* noop */ }
     this.adminUser = this.auth.currentUser() as Admin | null;
     this.loadDashboard();
   }
 
   setTab(tab: Tab): void {
+    console.log('Cambiando a pestaña:', tab);
     this.activeTab = tab;
     this.detalleAbierto = false;
     this.detalle = null;
@@ -175,6 +181,10 @@ export class AdminComponent implements OnInit {
       },
       error: () => { this.aprobando = false; },
     });
+  }
+
+  return() {
+    this.router.navigate(['/']);
   }
 
   logout(): void {

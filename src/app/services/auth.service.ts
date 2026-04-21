@@ -1,6 +1,5 @@
 import { Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
 import { tap } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { Admin, LoginResponse, Publisher, Rol } from '../interfaces/auth.interface';
@@ -19,28 +18,6 @@ export class AuthService {
   currentRol = signal<Rol | null>(this.loadRol());
 
   constructor(private http: HttpClient) {}
-
-  loginWithGoogle(): Observable<LoginResponse> {
-    return new Observable(observer => {
-      google.accounts.id.initialize({
-        client_id: environment.googleClientId,
-        callback: (response: { credential: string }) => {
-          this.http
-            .post<LoginResponse>(`${this.baseUrl}/google`, { idToken: response.credential })
-            .pipe(tap(res => this.storeSession(res)))
-            .subscribe({
-              next: res => { observer.next(res); observer.complete(); },
-              error: err => observer.error(err),
-            });
-        },
-      });
-      google.accounts.id.prompt((notification: any) => {
-        if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
-          google.accounts.id.prompt();
-        }
-      });
-    });
-  }
 
   loginWithGoogleButton(element: HTMLElement, onSuccess?: (res: LoginResponse) => void, onError?: (err: unknown) => void): void {
     google.accounts.id.initialize({

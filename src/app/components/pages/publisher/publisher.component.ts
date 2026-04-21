@@ -10,6 +10,8 @@ import { ClpFormatPipe } from '../../../pipes/clp-format-pipe';
 import { PaginationComponent } from '../../shared/pagination/pagination.component';
 import Chart from 'chart.js/auto';
 
+declare const google: any;
+
 export interface ScheduleSlot {
   weekday_id: number;
   weekday_label: string;
@@ -58,6 +60,7 @@ export class PublisherComponent implements OnInit, OnDestroy, AfterViewChecked {
   imagenPreview: string | null = null;
   subiendoImagen = false;
   confirmGuardarAbierto = false;
+  confirmVenueAbierto = false;
 
   // ── Stats detail ──────────────────────────────────────────────────────────────
   statsDetalle: { vistas: StatsDetalle | null; contactos: StatsDetalle | null; redes: StatsDetalle | null } = { vistas: null, contactos: null, redes: null };
@@ -106,6 +109,9 @@ export class PublisherComponent implements OnInit, OnDestroy, AfterViewChecked {
   ) {}
 
   ngOnInit() {
+    // Cerrar iframe/prompt de GSI por si quedó vivo desde /login.
+    // Sin esto, el iframe dispara postMessage huérfanos que rompen change detection.
+    try { google?.accounts?.id?.cancel(); } catch { /* noop */ }
     this.initForms();
     this.loadCatalogs();
     this.loadData();
@@ -222,7 +228,22 @@ export class PublisherComponent implements OnInit, OnDestroy, AfterViewChecked {
   }
 
   // ── Tab navigation ────────────────────────────────────────────────────────────
+  get tieneOrg(): boolean { return !!this.organization?.id; }
+  get tieneSede(): boolean { return !!this.venue?.id; }
+  get tienePublicacion(): boolean { return !!this.publication?.id; }
+
+  get pubTabBloqueada(): boolean { return !this.tieneOrg || !this.tieneSede; }
+  get metricsTabBloqueada(): boolean { return !this.tienePublicacion; }
+
+  get pubTabTooltip(): string {
+    if (!this.tieneOrg) return 'Primero crea tu Organización';
+    if (!this.tieneSede) return 'Primero crea tu Sede';
+    return '';
+  }
+
   setTab(tab: 'org' | 'venue' | 'pub' | 'metrics') {
+    if (tab === 'pub' && this.pubTabBloqueada) return;
+    if (tab === 'metrics' && this.metricsTabBloqueada) return;
     this.activeTab = tab;
     this.clearMessages();
     if (tab === 'metrics') {
@@ -396,10 +417,30 @@ export class PublisherComponent implements OnInit, OnDestroy, AfterViewChecked {
   editarVenue() { this.editandoVenue = true; this.clearMessages(); }
   cancelarVenue() { this.editandoVenue = false; if (this.venue) this.venueForm.patchValue(this.venue); }
 
+  get venueEditRequiereRevision(): boolean {
+    return this.tienePublicacion && this.publication?.status_code !== 'en_revision';
+  }
+
   guardarVenue() {
     if (this.venueForm.invalid) { this.venueForm.markAllAsTouched(); return; }
+    if (this.venue?.id && this.venueEditRequiereRevision) {
+      this.confirmVenueAbierto = true;
+      return;
+    }
+    this._submitVenue();
+  }
+
+  cancelarGuardarVenue() { this.confirmVenueAbierto = false; }
+
+  confirmarGuardarVenue() {
+    this.confirmVenueAbierto = false;
+    this._submitVenue();
+  }
+
+  private _submitVenue() {
     this.savingVenue = true;
     const data: Venue = { ...this.venueForm.value };
+    const wasEdit = !!this.venue?.id;
     const op = this.venue?.id
       ? this.publicacionesService.updateVenue(this.venue.id, data)
       : this.publicacionesService.createVenue(data);
@@ -409,6 +450,12 @@ export class PublisherComponent implements OnInit, OnDestroy, AfterViewChecked {
         this.editandoVenue = false;
         this.savingVenue = false;
         this.success = 'Sede guardada.';
+        if (wasEdit && this.tienePublicacion) {
+          this.publicacionesService.getMiPublicacion().subscribe({
+            next: (pub) => { this.publication = pub; },
+            error: () => {},
+          });
+        }
       },
       error: (err) => { this.error = err.error?.message || 'Error al guardar'; this.savingVenue = false; },
     });
@@ -701,12 +748,12 @@ export class PublisherComponent implements OnInit, OnDestroy, AfterViewChecked {
 
   private clearMessages() { this.error = ''; this.success = ''; }
 
-  logout() {
-    this.authService.logout();
+  return() {
     this.router.navigate(['/']);
   }
 
-  return() {
+  logout() {
+    this.authService.logout();
     this.router.navigate(['/']);
   }
 
